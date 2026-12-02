@@ -32,10 +32,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 //#if MC >= 1.20.5
 import net.minecraft.network.ProtocolInfo;
-//#else
+//#elseif MC >= 1.20.2
 //$$ import net.minecraft.network.ConnectionProtocol;
-//#endif
-//#if MC < 1.20.2
+//#else
+//$$ import net.minecraft.network.Connection;
 //$$ import net.minecraft.network.protocol.PacketFlow;
 //#endif
 //#if MC >= 1.20.5 || MC < 1.20.2
@@ -77,8 +77,6 @@ public abstract class PacketEncoderMixin
 			@Local(argsOnly = true) ChannelHandlerContext ctx,
 			//#if MC >= 1.20.2 && MC < 1.20.5
 			//$$ @Local ConnectionProtocol.CodecData<?> codec,
-			//#elseif MC < 1.20.2
-			//$$ @Local ConnectionProtocol protocol,
 			//#endif
 			@Local(argsOnly = true) Packet<?> packet)
 	{
@@ -91,7 +89,7 @@ public abstract class PacketEncoderMixin
 		//$$ info.protocol = codec.protocol();
 		//$$ info.flow = codec.flow();
 		//#else
-		//$$ info.protocol = protocol;
+		//$$ info.protocol = ctx.channel().attr(Connection.ATTRIBUTE_PROTOCOL).get();
 		//$$ info.flow = this.flow;
 		//#endif
 		//$$ info.packetClass = packet.getClass();
