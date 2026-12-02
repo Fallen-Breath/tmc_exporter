@@ -20,9 +20,14 @@
 
 package me.fallenbreath.tmcexporter.utils;
 
-import carpet.fakes.MinecraftServerInterface;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.MinecraftServer;
+
+//#if MC >= 1.20
+import carpet.fakes.MinecraftServerInterface;
+//#else
+//$$ import carpet.helpers.TickSpeed;
+//#endif
 
 public final class CarpetAccess
 {
@@ -41,7 +46,11 @@ public final class CarpetAccess
 	{
 		private static boolean checkServerRunsNormally(MinecraftServer server)
 		{
+			//#if MC >= 1.20
 			return ((MinecraftServerInterface)server).getTickRateManager().runsNormally();
+			//#else
+			//$$ return TickSpeed.process_entities;
+			//#endif
 		}
 	}
 }

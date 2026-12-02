@@ -26,6 +26,7 @@ import me.fallenbreath.conditionalmixin.api.annotation.Condition;
 import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
 import me.fallenbreath.tmcexporter.metric.collect.MetricCollector;
 import me.fallenbreath.tmcexporter.utils.ModIds;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -40,11 +41,11 @@ public abstract class HopperCounterMixin
 {
 	@Shadow(remap = false)
 	@Final
-	private String coloredName;
+	public DyeColor color;
 
 	@Inject(method = "add", at = @At("HEAD"))
 	private void recordHopperCounterAdd(CallbackInfo ci, @Local(argsOnly = true) ItemStack itemStack)
 	{
-		MetricCollector.current().ifPresent(service -> service.carpet.recordHopperCounterAdd(this.coloredName, itemStack));
+		MetricCollector.current().ifPresent(service -> service.carpet.recordHopperCounterAdd(this.color.getName(), itemStack));
 	}
 }
