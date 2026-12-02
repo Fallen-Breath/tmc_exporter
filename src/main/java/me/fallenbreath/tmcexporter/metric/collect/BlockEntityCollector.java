@@ -70,7 +70,7 @@ public class BlockEntityCollector
 				//#if MC >= 1.20.5
 				LevelChunk chunk = holder.getFullChunkFuture().getNow(ChunkHolder.UNLOADED_LEVEL_CHUNK).orElse(null);
 				//#else
-				//$$ LevelChunk chunk = holder.getFullChunk();
+				//$$ LevelChunk chunk = holder.getFullChunkFuture().getNow(ChunkHolder.UNLOADED_LEVEL_CHUNK).left().orElse(null);
 				//#endif
 				if (chunk != null)
 				{

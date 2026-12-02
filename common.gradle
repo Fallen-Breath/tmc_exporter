@@ -1,3 +1,6 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
 final int mcVersion = project.mcVersion
 final boolean unobfuscated = mcVersion >= 26_00_00
 
@@ -16,6 +19,10 @@ repositories {
 	maven {
 		url = 'https://jitpack.io'
 		content { includeGroupAndSubgroups('com.github') }
+	}
+	maven {
+		url = 'https://maven.fallenbreath.me/jitpack'
+		content { includeModule('com.github.Fallen-Breath', 'lazydfu') }
 	}
 	maven {
 		url = 'https://masa.dy.fi/maven'
@@ -120,7 +127,11 @@ if (mcVersion >= 260000) {
 }
 JavaVersion MIXIN_COMPATIBILITY_LEVEL = JAVA_COMPATIBILITY
 
+File accessWidenerFile = file('tmcexporter.accesswidener')
 loom {
+	if (accessWidenerFile.exists()) {
+		accessWidenerPath = accessWidenerFile
+	}
 	def commonVmArgs = ['-Dmixin.debug.export=true']
 	if (mcVersion < 11904) {
 		// Carpet 1.4.100+v230314 for mc1.19.4 and above
@@ -213,6 +224,15 @@ version = fullProjectVersion
 // See https://youtrack.jetbrains.com/issue/IDEA-296490
 // if IDEA complains about "Cannot resolve resource filtering of MatchingCopyAction" and you want to know why
 processResources {
+	if (accessWidenerFile.exists()) {
+		from accessWidenerFile
+		doLast {
+			File metadataFile = new File(destinationDir, 'fabric.mod.json')
+			def metadata = new JsonSlurper().parse(metadataFile)
+			metadata.accessWidener = accessWidenerFile.name
+			metadataFile.text = JsonOutput.prettyPrint(JsonOutput.toJson(metadata)) + '\n'
+		}
+	}
 	def modProperties = [
 			"id"                  : project.mod_id,
 			"name"                : project.mod_name,
