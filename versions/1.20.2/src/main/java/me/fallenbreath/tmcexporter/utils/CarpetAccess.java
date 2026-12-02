@@ -29,6 +29,11 @@ import carpet.fakes.MinecraftServerInterface;
 //$$ import carpet.helpers.TickSpeed;
 //#endif
 
+/**
+ * {@code mc <= 1.20.2: subproject 1.20.2  <--------}
+ * <p>
+ * Starting in 1.20.3, the server exposes its own tick rate manager.
+ */
 public final class CarpetAccess
 {
 	private static final boolean CARPET_LOADED = FabricLoader.getInstance().isModLoaded(ModIds.carpet);

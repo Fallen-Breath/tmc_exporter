@@ -28,10 +28,6 @@ import org.jetbrains.annotations.Nullable;
 
 public class BlockEntityUtils
 {
-	//#if MC >= 11700
-	/**
-	 * for mc 1.17+
-	 */
 	@Nullable
 	public static BlockEntity getBlockEntityFromTicker(TickingBlockEntity ticker)
 	{
@@ -45,5 +41,4 @@ public class BlockEntityUtils
 		}
 		return null;
 	}
-	//#endif
 }

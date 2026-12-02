@@ -25,20 +25,20 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.metadata.ModMetadata;
 
 //#if MC >= 11802
-//$$ import com.mojang.logging.LogUtils;
-//$$ import org.slf4j.Logger;
+import com.mojang.logging.LogUtils;
+import org.slf4j.Logger;
 //#else
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+//$$ import org.apache.logging.log4j.LogManager;
+//$$ import org.apache.logging.log4j.Logger;
 //#endif
 
 public class TmcExporterMod implements ModInitializer
 {
 	public static final Logger LOGGER =
 			//#if MC >= 11802
-			//$$ LogUtils.getLogger();
+			LogUtils.getLogger();
 			//#else
-			LogManager.getLogger();
+			//$$ LogManager.getLogger();
 			//#endif
 
 	public static final String MOD_ID = "tmcexporter";

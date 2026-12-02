@@ -32,6 +32,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 //#if MC >= 1.20.5
 import net.minecraft.network.protocol.PacketType;
+
 import java.util.EnumMap;
 //#else
 //$$ import me.fallenbreath.tmcexporter.metric.common.LegacyPacketNames;

@@ -62,6 +62,8 @@ import net.minecraft.network.protocol.common.ClientboundResourcePackPopPacket;
 //#endif
 
 /**
+ * {@code mc <= 1.20.4: subproject 1.20.4  <--------}
+ * <p>
  * Packet names for versions before vanilla introduced PacketType in 1.20.5.
  * Names follow the vanilla packet types where available.
  */
