@@ -44,7 +44,14 @@ public abstract class ServerLevelMixin
 		this.phaseCosts = MetricCollector.worldPhases((ServerLevel)(Object)this).orElse(null);
 	}
 
-	@Inject(method = "tickChunk", at = @At("HEAD"))
+	@Inject(
+			//#if MC >= 1.21.5
+			//$$ method = {"tickChunk", "tickThunder"},
+			//#else
+			method = "tickChunk",
+			//#endif
+			at = @At("HEAD")
+	)
 	private void timeCost_chunkTickStart(CallbackInfo ci)
 	{
 		if (this.phaseCosts != null)
@@ -53,7 +60,14 @@ public abstract class ServerLevelMixin
 		}
 	}
 
-	@Inject(method = "tickChunk", at = @At("TAIL"))
+	@Inject(
+			//#if MC >= 1.21.5
+			//$$ method = {"tickChunk", "tickThunder"},
+			//#else
+			method = "tickChunk",
+			//#endif
+			at = @At("TAIL")
+	)
 	private void timeCost_chunkTickEnd(CallbackInfo ci)
 	{
 		if (this.phaseCosts != null)
