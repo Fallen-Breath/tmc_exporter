@@ -27,13 +27,22 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+//#if MC < 1.20.3
+//$$ import me.fallenbreath.tmcexporter.utils.CarpetAccess;
+//#endif
+
 @Mixin(MinecraftServer.class)
 public abstract class MinecraftServerMixin
 {
 	@Inject(method = "tickChildren", at = @At("TAIL"))
 	private void onGameTick(CallbackInfo ci)
 	{
-		if (((MinecraftServer)(Object)this).tickRateManager().runsNormally())
+		MinecraftServer server = (MinecraftServer)(Object)this;
+		//#if MC >= 1.20.3
+		if (server.tickRateManager().runsNormally())
+		//#else
+		//$$ if (CarpetAccess.checkServerRunsNormally(server))
+		//#endif
 		{
 			MetricCollector.current().ifPresent(MetricCollector::simulationTick);
 		}
