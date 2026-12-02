@@ -71,6 +71,10 @@ public final class ServerMetricsCollector
 		//$$ ServerLevel overworld = this.server.getLevel(DimensionType.OVERWORLD);
 		//#endif
 		ServerMetrics.gameTime(batch).set(overworld.getGameTime());
+		//#if MC >= 26.1
+		//$$ ServerMetrics.dayTime(batch).set(overworld.getOverworldClockTime());
+		//#else
 		ServerMetrics.dayTime(batch).set(overworld.getDayTime());
+		//#endif
 	}
 }

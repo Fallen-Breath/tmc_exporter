@@ -176,10 +176,26 @@ shadowJar {
 	archiveClassifier.set('shadow')
 }
 
-remapJar {
-	dependsOn(shadowJar)
-	mustRunAfter(shadowJar)
-	inputFile = shadowJar.archiveFile
+if (unobfuscated) {
+	jar {
+		dependsOn(shadowJar)
+		mustRunAfter(shadowJar)
+		filesMatching('**/*.class') { entry ->
+			if (sourceSets.main.output.classesDirs.asFileTree.contains(entry.file)) {
+				entry.exclude()
+			}
+		}
+		from(zipTree(shadowJar.archiveFile)) {
+			exclude('META-INF/MANIFEST.MF')
+		}
+		duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+	}
+} else {
+	remapJar {
+		dependsOn(shadowJar)
+		mustRunAfter(shadowJar)
+		inputFile = shadowJar.archiveFile
+	}
 }
 
 String modVersionSuffix = ''
