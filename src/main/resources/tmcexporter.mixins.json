@@ -2,6 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "me.fallenbreath.tmcexporter.mixins",
+  "plugin": "me.fallenbreath.tmcexporter.utils.mixin.TmcExporterMixinPlugin",
   "compatibilityLevel": "{{COMPATIBILITY_LEVEL}}",
   "mixins": [
     "access.ChunkMapAccessor",
