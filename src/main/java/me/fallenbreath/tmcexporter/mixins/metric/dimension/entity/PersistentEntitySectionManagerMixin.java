@@ -39,7 +39,11 @@ public abstract class PersistentEntitySectionManagerMixin<T extends EntityAccess
 			method = "addEntity(Lnet/minecraft/world/level/entity/EntityAccess;Z)Z",
 			at = @At(
 					value = "INVOKE",
+					//#if MC >= 1.18
 					target = "Lnet/minecraft/world/level/entity/EntitySection;add(Lnet/minecraft/world/level/entity/EntityAccess;)V"
+					//#else
+					//$$ target = "Lnet/minecraft/world/level/entity/EntitySection;add(Ljava/lang/Object;)V"
+					//#endif
 			)
 	)
 	private void countEntityAdd(CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true) T entityAccess)

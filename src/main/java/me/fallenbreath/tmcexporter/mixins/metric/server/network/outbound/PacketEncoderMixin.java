@@ -57,6 +57,7 @@ public abstract class PacketEncoderMixin
 	@Inject(
 			method = "encode(Lio/netty/channel/ChannelHandlerContext;Lnet/minecraft/network/protocol/Packet;Lio/netty/buffer/ByteBuf;)V",
 			at = @At(
+					//#if MC >= 1.18
 					value = "INVOKE",
 					//#if MC >= 1.20.5
 					target = "Lio/netty/buffer/ByteBuf;readableBytes()I",
@@ -65,6 +66,9 @@ public abstract class PacketEncoderMixin
 					//$$ target = "Lnet/minecraft/util/profiling/jfr/JvmProfiler;onPacketSent(Lnet/minecraft/network/ConnectionProtocol;ILjava/net/SocketAddress;I)V"
 					//#else
 					//$$ target = "Lnet/minecraft/util/profiling/jfr/JvmProfiler;onPacketSent(IILjava/net/SocketAddress;I)V"
+					//#endif
+					//#else
+					//$$ value = "RETURN"
 					//#endif
 			)
 	)

@@ -26,8 +26,12 @@ import net.minecraft.world.ticks.LevelTicks;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
+/**
+ * mc >  1.17.1: subproject 1.21.4 (main project)  <--------
+ * mc <= 1.17.1: subproject 1.17.1
+ */
 @Mixin(LevelTicks.class)
-public interface LevelTicksAccessor<T>
+public interface TileTickListAccessor<T>
 {
 	@Accessor
 	Long2ObjectMap<LevelChunkTicks<T>> getAllContainers();

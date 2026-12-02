@@ -36,8 +36,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+/**
+ * mc >  1.17.1: subproject 1.21.4 (main project)  <--------
+ * mc <= 1.17.1: subproject 1.17.1
+ */
 @Mixin(LevelTicks.class)
-public abstract class LevelTicksMixin<T> implements ServerLevelAssociated
+public abstract class TileTickListMixin<T> implements ServerLevelAssociated
 {
 	@Unique
 	private ServerLevel serverLevel$TMCE;

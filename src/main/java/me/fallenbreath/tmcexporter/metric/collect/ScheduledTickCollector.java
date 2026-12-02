@@ -23,21 +23,16 @@ package me.fallenbreath.tmcexporter.metric.collect;
 import io.prometheus.metrics.core.datapoints.CounterDataPoint;
 import io.prometheus.metrics.core.datapoints.DistributionDataPoint;
 import io.prometheus.metrics.core.metrics.Gauge;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
 import me.fallenbreath.tmcexporter.metric.common.TileTickKey;
 import me.fallenbreath.tmcexporter.metric.common.TileTickType;
 import me.fallenbreath.tmcexporter.metric.registry.MetricRegistry;
 import me.fallenbreath.tmcexporter.metric.registry.vanilla.ScheduledTickMetrics;
-import me.fallenbreath.tmcexporter.mixins.metric.dimension.tiletick.LevelChunkTicksAccessor;
-import me.fallenbreath.tmcexporter.mixins.metric.dimension.tiletick.LevelTicksAccessor;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.ticks.LevelChunkTicks;
-import net.minecraft.world.ticks.SavedTick;
 
 import java.util.HashMap;
 import java.util.IdentityHashMap;
-import java.util.List;
 import java.util.Map;
 
 public class ScheduledTickCollector
@@ -135,29 +130,19 @@ public class ScheduledTickCollector
 		for (ServerLevel level : server.getAllLevels())
 		{
 			String dimension = level.dimension().location().toString();
+			Object2LongOpenHashMap<Object> totals = TileTickQueueUtils.countByType(level);
+			long[] counts = new long[TileTickType.values().length];
+			totals.forEach((object, n) -> {
+				TileTickKey key = TileTickKey.ofTileTickObject(object);
+				if (key != null)
+				{
+					counts[key.type.ordinal()] += n;
+					byId.labelValues(dimension, key.type.toString(), key.id.toString()).set(n);
+				}
+			});
 			for (TileTickType type : TileTickType.values())
 			{
-				long total = 0;
-				Object2IntOpenHashMap<Object> totals = new Object2IntOpenHashMap<>();
-				for (LevelChunkTicks<?> container : ((LevelTicksAccessor<?>)type.getLevelTicks(level)).getAllContainers().values())
-				{
-					total += container.count();
-					LevelChunkTicksAccessor<?> ticks = (LevelChunkTicksAccessor<?>)container;
-					List<? extends SavedTick<?>> pending = ticks.getPendingTicks();
-					if (pending != null)
-					{
-						pending.forEach(tick -> totals.addTo(tick.type(), 1));
-					}
-					ticks.getTickQueue().forEach(tick -> totals.addTo(tick.type(), 1));
-				}
-				count.labelValues(dimension, type.toString()).set(total);
-				totals.forEach((object, n) -> {
-					TileTickKey key = TileTickKey.ofTileTickObject(object);
-					if (key != null)
-					{
-						byId.labelValues(dimension, type.toString(), key.id.toString()).set(n);
-					}
-				});
+				count.labelValues(dimension, type.toString()).set(counts[type.ordinal()]);
 			}
 		}
 	}

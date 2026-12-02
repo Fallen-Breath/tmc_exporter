@@ -25,7 +25,6 @@ import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.handler.codec.ByteToMessageDecoder;
-import io.netty.handler.codec.compression.CompressionOptions;
 import io.netty.handler.codec.http.*;
 import me.fallenbreath.tmcexporter.TmcExporterMod;
 import me.fallenbreath.tmcexporter.http.HttpRequestHandler;
@@ -33,6 +32,10 @@ import me.fallenbreath.tmcexporter.http.HttpRequestHandler;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+
+//#if MC >= 1.18
+import io.netty.handler.codec.compression.CompressionOptions;
+//#endif
 
 public class TmcExporterPacketHandler extends ByteToMessageDecoder
 {
@@ -95,7 +98,12 @@ public class TmcExporterPacketHandler extends ByteToMessageDecoder
 		String serverName = String.format("%s v%s", TmcExporterMod.MOD_NAME, TmcExporterMod.MOD_VERSION);
 		ctx.pipeline().addLast("tmce_http_codec", new HttpServerCodec());
 		ctx.pipeline().addLast("tmce_http_aggregator", new HttpObjectAggregator(8192));
+		//#if MC >= 1.18
 		ctx.pipeline().addLast("tmce_http_compressor", new HttpContentCompressor(256, new CompressionOptions[]{}));
+		//#else
+		//$$ // Netty 4.1.25 requires the zlib defaults (level, window bits, memory level) when setting a size threshold.
+		//$$ ctx.pipeline().addLast("tmce_http_compressor", new HttpContentCompressor(6, 15, 8, 256));
+		//#endif
 		ctx.pipeline().addLast(new SimpleChannelInboundHandler<FullHttpRequest>()
 		{
 			@Override

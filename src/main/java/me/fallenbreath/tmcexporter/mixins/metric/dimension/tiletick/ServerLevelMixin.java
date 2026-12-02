@@ -32,6 +32,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+/**
+ * mc >  1.17.1: subproject 1.21.4 (main project)  <--------
+ * mc <= 1.17.1: subproject 1.17.1
+ */
 @Mixin(ServerLevel.class)
 public abstract class ServerLevelMixin
 {

@@ -30,9 +30,8 @@ import carpet.fakes.MinecraftServerInterface;
 //#endif
 
 /**
- * {@code mc <= 1.20.2: subproject 1.20.2  <--------}
- * <p>
- * Starting in 1.20.3, the server exposes its own tick rate manager.
+ * mc >  1.20.2: subproject 1.21.4 (main project)
+ * mc <= 1.20.2: subproject 1.20.2                 <--------
  */
 public final class CarpetAccess
 {

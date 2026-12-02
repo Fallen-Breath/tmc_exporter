@@ -2,7 +2,7 @@
  * This file is part of the TMC Exporter project, licensed under the
  * GNU Lesser General Public License v3.0
  *
- * Copyright (C) 2025  Fallen_Breath and contributors
+ * Copyright (C) 2026  Fallen_Breath and contributors
  *
  * TMC Exporter is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -20,23 +20,14 @@
 
 package me.fallenbreath.tmcexporter.mixins.metric.dimension.tiletick;
 
-import net.minecraft.world.ticks.LevelChunkTicks;
-import net.minecraft.world.ticks.SavedTick;
-import net.minecraft.world.ticks.ScheduledTick;
-import org.jetbrains.annotations.Nullable;
+import me.fallenbreath.tmcexporter.utils.mixin.DummyClass;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.gen.Accessor;
 
-import java.util.List;
-import java.util.Queue;
-
-@Mixin(LevelChunkTicks.class)
-public interface LevelChunkTicksAccessor<T>
+/**
+ * mc >  1.17.1: subproject 1.21.4 (main project)  <--------
+ * mc <= 1.17.1: subproject 1.17.1
+ */
+@Mixin(DummyClass.class)
+public abstract class LevelChunkMixin
 {
-	@Accessor
-	Queue<ScheduledTick<T>> getTickQueue();
-
-	@Accessor
-	@Nullable
-	List<SavedTick<T>> getPendingTicks();
 }

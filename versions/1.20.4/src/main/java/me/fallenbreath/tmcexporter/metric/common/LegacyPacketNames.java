@@ -66,10 +66,10 @@ import net.minecraft.network.protocol.common.ClientboundResourcePackPopPacket;
 //#endif
 
 /**
- * {@code mc <= 1.20.4: subproject 1.20.4  <--------}
+ * mc >  1.20.4: subproject 1.21.4 (main project)
+ * mc <= 1.20.4: subproject 1.20.4                 <--------
  * <p>
- * Packet names for versions before vanilla introduced PacketType in 1.20.5.
- * Names follow the vanilla packet types where available.
+ * Uses the vanilla PacketType names where available.
  */
 public final class LegacyPacketNames
 {
@@ -151,7 +151,11 @@ public final class LegacyPacketNames
 		NAMES.put(ClientboundGameEventPacket.class, "minecraft:game_event");
 		NAMES.put(ClientboundHorseScreenOpenPacket.class, "minecraft:horse_screen_open");
 		NAMES.put(ClientboundInitializeBorderPacket.class, "minecraft:initialize_border");
+		//#if MC >= 1.18
 		NAMES.put(ClientboundLevelChunkWithLightPacket.class, "minecraft:level_chunk_with_light");
+		//#else
+		//$$ NAMES.put(ClientboundLevelChunkPacket.class, "minecraft:level_chunk");  // Exporter-defined name
+		//#endif
 		NAMES.put(ClientboundLevelEventPacket.class, "minecraft:level_event");
 		NAMES.put(ClientboundLevelParticlesPacket.class, "minecraft:level_particles");
 		NAMES.put(ClientboundLightUpdatePacket.class, "minecraft:light_update");
@@ -202,7 +206,9 @@ public final class LegacyPacketNames
 		NAMES.put(ClientboundSetPassengersPacket.class, "minecraft:set_passengers");
 		NAMES.put(ClientboundSetPlayerTeamPacket.class, "minecraft:set_player_team");
 		NAMES.put(ClientboundSetScorePacket.class, "minecraft:set_score");
+		//#if MC >= 1.18
 		NAMES.put(ClientboundSetSimulationDistancePacket.class, "minecraft:set_simulation_distance");
+		//#endif
 		NAMES.put(ClientboundSetSubtitleTextPacket.class, "minecraft:set_subtitle_text");
 		NAMES.put(ClientboundSetTimePacket.class, "minecraft:set_time");
 		NAMES.put(ClientboundSetTitleTextPacket.class, "minecraft:set_title_text");
