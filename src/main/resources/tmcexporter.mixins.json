@@ -16,6 +16,7 @@
     "metric.dimension.entity.PersistentEntitySectionManagerCallbackMixin",
     "metric.dimension.entity.PersistentEntitySectionManagerMixin",
     "metric.dimension.entity.ServerLevelAccessor",
+    "metric.dimension.entity.ServerLevelMixin",
     "metric.dimension.tiletick.ChunkTickListMixin",
     "metric.dimension.tiletick.ChunkTileTickListAccessor",
     "metric.dimension.tiletick.LevelChunkMixin",

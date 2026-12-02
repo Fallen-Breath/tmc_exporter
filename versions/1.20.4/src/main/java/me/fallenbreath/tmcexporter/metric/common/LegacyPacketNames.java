@@ -23,13 +23,11 @@ package me.fallenbreath.tmcexporter.metric.common;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.ClientboundDisconnectPacket;
 import net.minecraft.network.protocol.common.ClientboundKeepAlivePacket;
-import net.minecraft.network.protocol.common.ClientboundPingPacket;
 import net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket;
 import net.minecraft.network.protocol.common.ClientboundUpdateTagsPacket;
 import net.minecraft.network.protocol.common.ServerboundClientInformationPacket;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.ServerboundKeepAlivePacket;
-import net.minecraft.network.protocol.common.ServerboundPongPacket;
 import net.minecraft.network.protocol.common.ServerboundResourcePackPacket;
 import net.minecraft.network.protocol.game.*;
 import net.minecraft.network.protocol.handshake.ClientIntentionPacket;
@@ -49,6 +47,10 @@ import net.minecraft.network.protocol.status.ServerboundStatusRequestPacket;
 import java.util.HashMap;
 import java.util.Map;
 
+//#if MC >= 1.17
+import net.minecraft.network.protocol.common.ClientboundPingPacket;
+import net.minecraft.network.protocol.common.ServerboundPongPacket;
+//#endif
 //#if MC >= 1.19.3
 import net.minecraft.network.protocol.configuration.ClientboundUpdateEnabledFeaturesPacket;
 //#endif
@@ -103,13 +105,11 @@ public final class LegacyPacketNames
 		NAMES.put(ClientboundCustomPayloadPacket.class, "minecraft:custom_payload");
 		NAMES.put(ClientboundDisconnectPacket.class, "minecraft:disconnect");
 		NAMES.put(ClientboundKeepAlivePacket.class, "minecraft:keep_alive");
-		NAMES.put(ClientboundPingPacket.class, "minecraft:ping");
 		NAMES.put(ClientboundResourcePackPushPacket.class, "minecraft:resource_pack_push");
 		NAMES.put(ClientboundUpdateTagsPacket.class, "minecraft:update_tags");
 		NAMES.put(ServerboundClientInformationPacket.class, "minecraft:client_information");
 		NAMES.put(ServerboundCustomPayloadPacket.class, "minecraft:custom_payload");
 		NAMES.put(ServerboundKeepAlivePacket.class, "minecraft:keep_alive");
-		NAMES.put(ServerboundPongPacket.class, "minecraft:pong");
 		NAMES.put(ServerboundResourcePackPacket.class, "minecraft:resource_pack");
 		//#if MC >= 1.20.3
 		NAMES.put(ClientboundResourcePackPopPacket.class, "minecraft:resource_pack_pop");
@@ -137,7 +137,6 @@ public final class LegacyPacketNames
 		NAMES.put(ClientboundBlockUpdatePacket.class, "minecraft:block_update");
 		NAMES.put(ClientboundBossEventPacket.class, "minecraft:boss_event");
 		NAMES.put(ClientboundChangeDifficultyPacket.class, "minecraft:change_difficulty");
-		NAMES.put(ClientboundClearTitlesPacket.class, "minecraft:clear_titles");
 		NAMES.put(ClientboundCommandSuggestionsPacket.class, "minecraft:command_suggestions");
 		NAMES.put(ClientboundCommandsPacket.class, "minecraft:commands");
 		NAMES.put(ClientboundContainerClosePacket.class, "minecraft:container_close");
@@ -150,7 +149,6 @@ public final class LegacyPacketNames
 		NAMES.put(ClientboundForgetLevelChunkPacket.class, "minecraft:forget_level_chunk");
 		NAMES.put(ClientboundGameEventPacket.class, "minecraft:game_event");
 		NAMES.put(ClientboundHorseScreenOpenPacket.class, "minecraft:horse_screen_open");
-		NAMES.put(ClientboundInitializeBorderPacket.class, "minecraft:initialize_border");
 		//#if MC >= 1.18
 		NAMES.put(ClientboundLevelChunkWithLightPacket.class, "minecraft:level_chunk_with_light");
 		//#else
@@ -171,9 +169,6 @@ public final class LegacyPacketNames
 		NAMES.put(ClientboundOpenSignEditorPacket.class, "minecraft:open_sign_editor");
 		NAMES.put(ClientboundPlaceGhostRecipePacket.class, "minecraft:place_ghost_recipe");
 		NAMES.put(ClientboundPlayerAbilitiesPacket.class, "minecraft:player_abilities");
-		NAMES.put(ClientboundPlayerCombatEndPacket.class, "minecraft:player_combat_end");
-		NAMES.put(ClientboundPlayerCombatEnterPacket.class, "minecraft:player_combat_enter");
-		NAMES.put(ClientboundPlayerCombatKillPacket.class, "minecraft:player_combat_kill");
 		NAMES.put(ClientboundPlayerInfoUpdatePacket.class, "minecraft:player_info_update");
 		NAMES.put(ClientboundPlayerLookAtPacket.class, "minecraft:player_look_at");
 		NAMES.put(ClientboundPlayerPositionPacket.class, "minecraft:player_position");
@@ -184,12 +179,6 @@ public final class LegacyPacketNames
 		NAMES.put(ClientboundRotateHeadPacket.class, "minecraft:rotate_head");
 		NAMES.put(ClientboundSectionBlocksUpdatePacket.class, "minecraft:section_blocks_update");
 		NAMES.put(ClientboundSelectAdvancementsTabPacket.class, "minecraft:select_advancements_tab");
-		NAMES.put(ClientboundSetActionBarTextPacket.class, "minecraft:set_action_bar_text");
-		NAMES.put(ClientboundSetBorderCenterPacket.class, "minecraft:set_border_center");
-		NAMES.put(ClientboundSetBorderLerpSizePacket.class, "minecraft:set_border_lerp_size");
-		NAMES.put(ClientboundSetBorderSizePacket.class, "minecraft:set_border_size");
-		NAMES.put(ClientboundSetBorderWarningDelayPacket.class, "minecraft:set_border_warning_delay");
-		NAMES.put(ClientboundSetBorderWarningDistancePacket.class, "minecraft:set_border_warning_distance");
 		NAMES.put(ClientboundSetCameraPacket.class, "minecraft:set_camera");
 		NAMES.put(ClientboundSetCarriedItemPacket.class, "minecraft:set_carried_item");
 		NAMES.put(ClientboundSetChunkCacheCenterPacket.class, "minecraft:set_chunk_cache_center");
@@ -209,10 +198,7 @@ public final class LegacyPacketNames
 		//#if MC >= 1.18
 		NAMES.put(ClientboundSetSimulationDistancePacket.class, "minecraft:set_simulation_distance");
 		//#endif
-		NAMES.put(ClientboundSetSubtitleTextPacket.class, "minecraft:set_subtitle_text");
 		NAMES.put(ClientboundSetTimePacket.class, "minecraft:set_time");
-		NAMES.put(ClientboundSetTitleTextPacket.class, "minecraft:set_title_text");
-		NAMES.put(ClientboundSetTitlesAnimationPacket.class, "minecraft:set_titles_animation");
 		NAMES.put(ClientboundSoundEntityPacket.class, "minecraft:sound_entity");
 		NAMES.put(ClientboundSoundPacket.class, "minecraft:sound");
 		NAMES.put(ClientboundStopSoundPacket.class, "minecraft:stop_sound");
@@ -241,7 +227,6 @@ public final class LegacyPacketNames
 		NAMES.put(ServerboundMovePlayerPacket.Pos.class, "minecraft:move_player_pos");
 		NAMES.put(ServerboundMovePlayerPacket.PosRot.class, "minecraft:move_player_pos_rot");
 		NAMES.put(ServerboundMovePlayerPacket.Rot.class, "minecraft:move_player_rot");
-		NAMES.put(ServerboundMovePlayerPacket.StatusOnly.class, "minecraft:move_player_status_only");
 		NAMES.put(ServerboundMoveVehiclePacket.class, "minecraft:move_vehicle");
 		NAMES.put(ServerboundPaddleBoatPacket.class, "minecraft:paddle_boat");
 		NAMES.put(ServerboundPickItemPacket.class, "minecraft:pick_item");
@@ -267,10 +252,39 @@ public final class LegacyPacketNames
 		NAMES.put(ServerboundTeleportToEntityPacket.class, "minecraft:teleport_to_entity");
 		NAMES.put(ServerboundUseItemOnPacket.class, "minecraft:use_item_on");
 		NAMES.put(ServerboundUseItemPacket.class, "minecraft:use_item");
+		//#if MC >= 1.17
+		NAMES.put(ClientboundClearTitlesPacket.class, "minecraft:clear_titles");
+		NAMES.put(ClientboundInitializeBorderPacket.class, "minecraft:initialize_border");
+		NAMES.put(ClientboundPingPacket.class, "minecraft:ping");
+		NAMES.put(ClientboundPlayerCombatEndPacket.class, "minecraft:player_combat_end");
+		NAMES.put(ClientboundPlayerCombatEnterPacket.class, "minecraft:player_combat_enter");
+		NAMES.put(ClientboundPlayerCombatKillPacket.class, "minecraft:player_combat_kill");
+		NAMES.put(ClientboundSetActionBarTextPacket.class, "minecraft:set_action_bar_text");
+		NAMES.put(ClientboundSetBorderCenterPacket.class, "minecraft:set_border_center");
+		NAMES.put(ClientboundSetBorderLerpSizePacket.class, "minecraft:set_border_lerp_size");
+		NAMES.put(ClientboundSetBorderSizePacket.class, "minecraft:set_border_size");
+		NAMES.put(ClientboundSetBorderWarningDelayPacket.class, "minecraft:set_border_warning_delay");
+		NAMES.put(ClientboundSetBorderWarningDistancePacket.class, "minecraft:set_border_warning_distance");
+		NAMES.put(ClientboundSetSubtitleTextPacket.class, "minecraft:set_subtitle_text");
+		NAMES.put(ClientboundSetTitleTextPacket.class, "minecraft:set_title_text");
+		NAMES.put(ClientboundSetTitlesAnimationPacket.class, "minecraft:set_titles_animation");
+		NAMES.put(ServerboundMovePlayerPacket.StatusOnly.class, "minecraft:move_player_status_only");
+		NAMES.put(ServerboundPongPacket.class, "minecraft:pong");
+		//#else
+		//$$ NAMES.put(ClientboundContainerAckPacket.class, "minecraft:container_ack");  // Exporter-defined name
+		//$$ NAMES.put(ClientboundMoveEntityPacket.class, "minecraft:move_entity");  // Exporter-defined name
+		//$$ NAMES.put(ClientboundPlayerCombatPacket.class, "minecraft:player_combat");  // Exporter-defined name
+		//$$ NAMES.put(ClientboundSetBorderPacket.class, "minecraft:set_border");  // Exporter-defined name
+		//$$ NAMES.put(ClientboundSetTitlesPacket.class, "minecraft:set_titles");  // Exporter-defined name
+		//$$ NAMES.put(ServerboundContainerAckPacket.class, "minecraft:container_ack");  // Exporter-defined name
+		//$$ NAMES.put(ServerboundMovePlayerPacket.class, "minecraft:move_player_status_only");
+		//#endif
+		//#if MC >= 1.17 && MC < 1.19
+		//$$ NAMES.put(ClientboundAddVibrationSignalPacket.class, "minecraft:add_vibration_signal");  // Exporter-defined name
+		//#endif
 		//#if MC < 1.19
 		//$$ NAMES.put(ClientboundAddMobPacket.class, "minecraft:add_mob");  // Exporter-defined name
 		//$$ NAMES.put(ClientboundAddPaintingPacket.class, "minecraft:add_painting");  // Exporter-defined name
-		//$$ NAMES.put(ClientboundAddVibrationSignalPacket.class, "minecraft:add_vibration_signal");  // Exporter-defined name
 		//$$ NAMES.put(ClientboundChatPacket.class, "minecraft:chat");  // Exporter-defined name
 		//#endif
 		//#if MC < 1.19.3

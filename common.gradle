@@ -94,7 +94,8 @@ dependencies {
 	}
 
 	// tmc mods
-    autoImplementation "carpet:fabric-carpet:${project.fabric_carpet_version}"
+    def carpetGroup = project.fabric_carpet_version ==~ /[0-9a-fA-F]+/ ? 'com.github.Fallen-Breath' : 'carpet'
+    autoImplementation "${carpetGroup}:fabric-carpet:${project.fabric_carpet_version}"
     autoImplementation("carpettisaddition:carpet-tis-addition:${project.carpet_tis_addition_version}") {
 		exclude group: 'carpet', module: 'fabric-carpet'
 	}

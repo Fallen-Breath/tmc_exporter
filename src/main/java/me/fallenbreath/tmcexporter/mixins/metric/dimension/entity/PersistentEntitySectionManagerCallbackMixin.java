@@ -32,6 +32,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+/**
+ * mc >= 1.17: subproject 1.21.4 (main project)  <--------
+ * mc <  1.17: subproject 1.16.5
+ */
 @Mixin(targets = "net.minecraft.world.level.entity.PersistentEntitySectionManager$Callback")
 public abstract class PersistentEntitySectionManagerCallbackMixin
 {

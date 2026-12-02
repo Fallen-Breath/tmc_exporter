@@ -25,7 +25,6 @@ import me.fallenbreath.tmcexporter.metric.registry.MetricRegistry;
 import me.fallenbreath.tmcexporter.metric.registry.vanilla.BlockEntityMetrics;
 import me.fallenbreath.tmcexporter.mixins.access.ChunkMapAccessor;
 import me.fallenbreath.tmcexporter.mixins.metric.dimension.blockentity.LevelAccessor;
-import me.fallenbreath.tmcexporter.utils.BlockEntityUtils;
 import me.fallenbreath.tmcexporter.utils.IdentifierUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkHolder;
@@ -33,11 +32,18 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.entity.TickingBlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 import java.util.HashMap;
 import java.util.Map;
+
+//#if MC >= 1.17
+import me.fallenbreath.tmcexporter.utils.BlockEntityUtils;
+import net.minecraft.world.level.block.entity.TickingBlockEntity;
+//#else
+//$$ import java.util.HashSet;
+//$$ import java.util.Set;
+//#endif
 
 public class BlockEntityCollector
 {
@@ -80,6 +86,7 @@ public class BlockEntityCollector
 					}
 				}
 			}
+			//#if MC >= 1.17
 			for (TickingBlockEntity ticker : ((LevelAccessor)level).getBlockEntityTickers())
 			{
 				BlockEntity entity = BlockEntityUtils.getBlockEntityFromTicker(ticker);
@@ -88,6 +95,17 @@ public class BlockEntityCollector
 					totals.computeIfAbsent(entity.getType(), type -> new int[2])[1]++;
 				}
 			}
+			//#else
+			//$$ // Level.tickBlockEntities() clears unloaded entries at its next invocation.
+			//$$ Set<BlockEntity> unloading = new HashSet<>(((LevelAccessor)level).getBlockEntitiesToUnload());
+			//$$ for (BlockEntity entity : level.tickableBlockEntities)
+			//$$ {
+			//$$ 	if (!entity.isRemoved() && !unloading.contains(entity))
+			//$$ 	{
+			//$$ 		totals.computeIfAbsent(entity.getType(), type -> new int[2])[1]++;
+			//$$ 	}
+			//$$ }
+			//#endif
 			String dimension = level.dimension().location().toString();
 			totals.forEach((type, counts) -> {
 				String id = IdentifierUtils.of(type).toString();

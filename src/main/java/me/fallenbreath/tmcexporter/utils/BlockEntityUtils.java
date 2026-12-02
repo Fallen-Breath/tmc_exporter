@@ -26,6 +26,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.TickingBlockEntity;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * mc >= 1.17: subproject 1.21.4 (main project)  <--------
+ * mc <  1.17: subproject 1.16.5
+ */
 public class BlockEntityUtils
 {
 	@Nullable

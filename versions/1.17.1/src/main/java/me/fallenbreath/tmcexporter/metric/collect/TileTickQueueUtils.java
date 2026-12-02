@@ -77,7 +77,11 @@ public final class TileTickQueueUtils
 				ShortList offsets = sections[i];
 				if (offsets != null)
 				{
+					//#if MC >= 1.17
 					int sectionY = chunk.getSectionYFromSectionIndex(i);
+					//#else
+					//$$ int sectionY = i;
+					//#endif
 					for (int j = 0; j < offsets.size(); j++)
 					{
 						BlockPos pos = ProtoChunk.unpackOffsetCoordinates(offsets.getShort(j), sectionY, chunk.getPos());

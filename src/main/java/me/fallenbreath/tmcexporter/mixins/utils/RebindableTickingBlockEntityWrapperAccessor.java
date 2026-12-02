@@ -25,6 +25,10 @@ import net.minecraft.world.level.block.entity.TickingBlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
+/**
+ * mc >= 1.17: subproject 1.21.4 (main project)  <--------
+ * mc <  1.17: subproject 1.16.5
+ */
 @Mixin(targets = "net.minecraft.world.level.chunk.LevelChunk$RebindableTickingBlockEntityWrapper")
 public interface RebindableTickingBlockEntityWrapperAccessor<T extends BlockEntity>
 {

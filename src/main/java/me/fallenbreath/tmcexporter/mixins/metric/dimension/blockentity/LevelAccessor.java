@@ -21,15 +21,24 @@
 package me.fallenbreath.tmcexporter.mixins.metric.dimension.blockentity;
 
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.TickingBlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 import java.util.List;
 
+//#if MC >= 1.17
+import net.minecraft.world.level.block.entity.TickingBlockEntity;
+//#else
+//$$ import net.minecraft.world.level.block.entity.BlockEntity;
+//#endif
+
 @Mixin(Level.class)
 public interface LevelAccessor
 {
 	@Accessor
+	//#if MC >= 1.17
 	List<TickingBlockEntity> getBlockEntityTickers();
+	//#else
+	//$$ List<BlockEntity> getBlockEntitiesToUnload();
+	//#endif
 }

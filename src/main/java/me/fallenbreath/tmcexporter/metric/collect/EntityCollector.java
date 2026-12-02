@@ -38,6 +38,10 @@ import net.minecraft.world.level.entity.Visibility;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * mc >= 1.17: subproject 1.21.4 (main project)  <--------
+ * mc <  1.17: subproject 1.16.5
+ */
 public class EntityCollector
 {
 	private final EntityMetrics metrics;
