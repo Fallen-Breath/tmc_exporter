@@ -1,5 +1,4 @@
 accessWidener v1 named
 
-# The packed chunk ticks expose their type only on a package-private nested class.
 accessible class net/minecraft/world/level/ChunkTickList$ScheduledTick
 accessible field net/minecraft/world/level/ChunkTickList$ScheduledTick type Ljava/lang/Object;

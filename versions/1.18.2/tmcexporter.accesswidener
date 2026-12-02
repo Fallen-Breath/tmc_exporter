@@ -1,4 +1,3 @@
 accessWidener v1 named
 
-# SavedTick is package-private in 1.18 and 1.18.1.
 accessible class net/minecraft/world/ticks/SavedTick
