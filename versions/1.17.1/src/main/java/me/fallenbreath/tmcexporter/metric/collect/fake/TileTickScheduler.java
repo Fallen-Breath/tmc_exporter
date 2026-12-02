@@ -20,7 +20,6 @@
 
 package me.fallenbreath.tmcexporter.metric.collect.fake;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.TickList;
 
 /**
@@ -29,17 +28,13 @@ import net.minecraft.world.level.TickList;
  */
 public interface TileTickScheduler
 {
-	void restoreTileTick$TMCE(BlockPos pos, Object type, Runnable schedule);
+	void markNextTickAsRestored$TMCE();
 
-	static void restore(TickList<?> destination, BlockPos pos, Object type, Runnable schedule)
+	static void markNextTickAsRestored(TickList<?> destination)
 	{
 		if (destination instanceof TileTickScheduler)
 		{
-			((TileTickScheduler)destination).restoreTileTick$TMCE(pos, type, schedule);
-		}
-		else
-		{
-			schedule.run();
+			((TileTickScheduler)destination).markNextTickAsRestored$TMCE();
 		}
 	}
 }

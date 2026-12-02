@@ -20,18 +20,15 @@
 
 package me.fallenbreath.tmcexporter.mixins.metric.dimension.tiletick;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
-import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
+import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
+import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import me.fallenbreath.tmcexporter.metric.collect.MetricCollector;
 import me.fallenbreath.tmcexporter.metric.collect.fake.TileTickScheduler;
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ServerTickList;
 import net.minecraft.world.level.TickNextTickData;
-import net.minecraft.world.level.TickPriority;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -51,69 +48,79 @@ public abstract class TileTickListMixin<T> implements TileTickScheduler
 {
 	@Shadow @Final private ServerLevel level;
 	@Shadow @Final private Set<TickNextTickData<T>> tickNextTickSet;
-	@Unique private BlockPos restoringPos$TMCE;
-	@Unique private Object restoringType$TMCE;
+	@Unique private boolean nextTickIsRestored$TMCE;
 
 	@Override
-	public void restoreTileTick$TMCE(BlockPos pos, Object type, Runnable schedule)
+	public void markNextTickAsRestored$TMCE()
 	{
-		BlockPos previousPos = this.restoringPos$TMCE;
-		Object previousType = this.restoringType$TMCE;
-		this.restoringPos$TMCE = pos;
-		this.restoringType$TMCE = type;
-		try
-		{
-			schedule.run();
-		}
-		finally
-		{
-			this.restoringPos$TMCE = previousPos;
-			this.restoringType$TMCE = previousType;
-		}
+		this.nextTickIsRestored$TMCE = true;
 	}
 
-	// Consume the marker on entry, so a schedule nested inside this call counts independently.
 	@Inject(method = "scheduleTick", at = @At("HEAD"))
-	private void identifyRestoredTick(BlockPos pos, T type, int delay, TickPriority priority, CallbackInfo ci,
-			@Share("restoring") LocalBooleanRef restoring)
+	private void startScheduleTick(CallbackInfo ci, @Share("sizeBefore") LocalIntRef sizeBefore)
 	{
-		if (this.restoringPos$TMCE == pos && this.restoringType$TMCE == type)
+		// Restoring a pending tick does not count as a new request.
+		sizeBefore.set(this.nextTickIsRestored$TMCE ? -1 : this.tickNextTickSet.size());
+		this.nextTickIsRestored$TMCE = false;
+	}
+
+	@Inject(
+			method = "scheduleTick",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/world/level/ServerTickList;addTickData(Lnet/minecraft/world/level/TickNextTickData;)V",
+					shift = At.Shift.AFTER
+			)
+	)
+	private void endScheduleTick(CallbackInfo ci, @Local(argsOnly = true) T type, @Share("sizeBefore") LocalIntRef sizeBefore)
+	{
+		if (sizeBefore.get() >= 0 && this.tickNextTickSet.size() > sizeBefore.get())
 		{
-			this.restoringPos$TMCE = null;
-			this.restoringType$TMCE = null;
-			restoring.set(true);
+			MetricCollector.current().ifPresent(service -> service.scheduledTicks.record(this.level, type, false));
 		}
 	}
 
-	// /clone calls addTickData directly. Each invocation adds at most one entry after deduplication.
-	@WrapOperation(
-			method = {"scheduleTick", "copy"},
+	// /clone inserts each copy directly, bypassing scheduleTick.
+	@Inject(
+			method = "copy",
 			at = @At(
 					value = "INVOKE",
 					target = "Lnet/minecraft/world/level/ServerTickList;addTickData(Lnet/minecraft/world/level/TickNextTickData;)V"
 			)
 	)
-	private void countAcceptedTick(ServerTickList<T> scheduler, TickNextTickData<T> tick, Operation<Void> add,
-			@Share("restoring") LocalBooleanRef restoring)
+	private void startCopyTick(CallbackInfo ci, @Local TickNextTickData<T> source,
+			@Share("copiedType") LocalRef<T> copiedType, @Share("sizeBefore") LocalIntRef sizeBefore)
 	{
-		int before = this.tickNextTickSet.size();
-		add.call(scheduler, tick);
-		if (!restoring.get() && this.tickNextTickSet.size() > before)
+		copiedType.set(source.getType());
+		sizeBefore.set(this.tickNextTickSet.size());
+	}
+
+	@Inject(
+			method = "copy",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/world/level/ServerTickList;addTickData(Lnet/minecraft/world/level/TickNextTickData;)V",
+					shift = At.Shift.AFTER
+			)
+	)
+	private void endCopyTick(CallbackInfo ci, @Share("copiedType") LocalRef<T> copiedType, @Share("sizeBefore") LocalIntRef sizeBefore)
+	{
+		if (this.tickNextTickSet.size() > sizeBefore.get())
 		{
-			MetricCollector.current().ifPresent(service -> service.scheduledTicks.record(this.level, tick.getType(), false));
+			MetricCollector.current().ifPresent(service -> service.scheduledTicks.record(this.level, copiedType.get(), false));
 		}
 	}
 
-	@WrapOperation(
+	@Inject(
 			method = "tick",
 			at = @At(
 					value = "INVOKE",
 					target = "Lnet/minecraft/world/level/ServerTickList;scheduleTick(Lnet/minecraft/core/BlockPos;Ljava/lang/Object;I)V"
 			)
 	)
-	private void requeueCollectedTick(ServerTickList<T> scheduler, BlockPos pos, T type, int delay, Operation<Void> schedule)
+	private void markRequeuedTick(CallbackInfo ci)
 	{
-		this.restoreTileTick$TMCE(pos, type, () -> schedule.call(scheduler, pos, type, delay));
+		this.nextTickIsRestored$TMCE = true;
 	}
 
 	@Inject(

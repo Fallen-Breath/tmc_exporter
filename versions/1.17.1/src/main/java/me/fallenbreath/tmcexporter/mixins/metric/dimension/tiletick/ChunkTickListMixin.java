@@ -26,9 +26,8 @@ import net.minecraft.world.level.ChunkTickList;
 import net.minecraft.world.level.TickList;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
-
-import java.util.function.Consumer;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  *          mc >  1.17.1: subproject 1.21.4 (main project)
@@ -36,20 +35,18 @@ import java.util.function.Consumer;
  *          mc <= 1.15.2: subproject 1.15.2
  */
 @Mixin(ChunkTickList.class)
-public abstract class ChunkTickListMixin<T>
+public abstract class ChunkTickListMixin
 {
-	// The copyOut consumer calls destination.scheduleTick for this one packed entry.
-	@ModifyArg(
-			method = "copyOut",
+	// ChunkTickList.copyOut calls scheduleTick in its forEach lambda.
+	@Inject(
+			method = "method_26369",
 			at = @At(
 					value = "INVOKE",
-					target = "Ljava/util/List;forEach(Ljava/util/function/Consumer;)V",
-					remap = false
+					target = "Lnet/minecraft/world/level/TickList;scheduleTick(Lnet/minecraft/core/BlockPos;Ljava/lang/Object;ILnet/minecraft/world/level/TickPriority;)V"
 			)
 	)
-	private Consumer<ChunkTickList.ScheduledTick<T>> restorePackedTick(
-			Consumer<ChunkTickList.ScheduledTick<T>> schedule, @Local(argsOnly = true) TickList<T> destination)
+	private static void markRestoredTick(CallbackInfo ci, @Local(argsOnly = true) TickList<?> destination)
 	{
-		return tick -> TileTickScheduler.restore(destination, tick.pos, tick.type, () -> schedule.accept(tick));
+		TileTickScheduler.markNextTickAsRestored(destination);
 	}
 }
