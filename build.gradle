@@ -16,7 +16,7 @@ plugins {
 preprocess {
 	strictExtraMappings = false
 
-//	def mc114  = createNode('1.14.4', 1_14_04, '')
+	def mc114  = createNode('1.14.4', 1_14_04, '')
 	def mc115  = createNode('1.15.2', 1_15_02, '')
 	def mc116  = createNode('1.16.5', 1_16_05, '')
 	def mc117  = createNode('1.17.1', 1_17_01, '')
@@ -37,7 +37,7 @@ preprocess {
 //	def mc2602 = createNode('26.2', 26_02_00, null)
 //	def mc2603 = createNode('26.3', 26_03_00, null)
 
-//	mc115 .link(mc114 , null)
+	mc115 .link(mc114 , null)
 	mc115 .link(mc116 , null)
 	mc116 .link(mc117 , null)
 	mc117 .link(mc118 , file('versions/mapping-1.17.1-1.18.2.txt'))

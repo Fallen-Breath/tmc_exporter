@@ -34,10 +34,13 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+//#if MC >= 1.15
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+
 import java.util.function.Predicate;
+//#endif
 
 @Mixin(ServerLevel.class)
 public abstract class ServerLevelMixin
@@ -73,8 +76,15 @@ public abstract class ServerLevelMixin
 		return tickOk;
 	}
 
-	@ModifyArg(method = "clearBlockEvents", at = @At(value = "INVOKE",
-			target = "Lit/unimi/dsi/fastutil/objects/ObjectLinkedOpenHashSet;removeIf(Ljava/util/function/Predicate;)Z", remap = false))
+	//#if MC >= 1.15
+	@ModifyArg(
+			method = "clearBlockEvents",
+			at = @At(
+					value = "INVOKE",
+					target = "Lit/unimi/dsi/fastutil/objects/ObjectLinkedOpenHashSet;removeIf(Ljava/util/function/Predicate;)Z",
+					remap = false
+			)
+	)
 	private Predicate<BlockEventData> countDiscardedEvents(Predicate<BlockEventData> predicate)
 	{
 		return event -> {
@@ -86,4 +96,5 @@ public abstract class ServerLevelMixin
 			return discard;
 		};
 	}
+	//#endif
 }
