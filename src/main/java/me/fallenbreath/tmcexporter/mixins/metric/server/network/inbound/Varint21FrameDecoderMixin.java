@@ -22,16 +22,21 @@ package me.fallenbreath.tmcexporter.mixins.metric.server.network.inbound;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import io.netty.channel.ChannelHandlerContext;
-import me.fallenbreath.tmcexporter.metric.collect.stats.server.NetworkStats;
-import net.minecraft.network.VarInt;
+import me.fallenbreath.tmcexporter.metric.collect.PacketInfo;
 import net.minecraft.network.Varint21FrameDecoder;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+
+//#if MC >= 1.20.2
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+//#else
+//$$ import org.spongepowered.asm.mixin.injection.ModifyArg;
+//#endif
 
 @Mixin(Varint21FrameDecoder.class)
 public abstract class Varint21FrameDecoderMixin
 {
+	//#if MC >= 1.20.2
 	@ModifyVariable(
 			method = "decode",
 			at = @At(
@@ -40,14 +45,24 @@ public abstract class Varint21FrameDecoderMixin
 					ordinal = 0
 			)
 	)
+	//#else
+	//$$ @ModifyArg(
+	//$$ 		method = "decode",
+	//$$ 		at = @At(
+	//$$ 				value = "INVOKE",
+	//$$ 				target = "Lio/netty/buffer/ByteBuf;readBytes(I)Lio/netty/buffer/ByteBuf;",
+	//$$ 				remap = false
+	//$$ 		)
+	//$$ )
+	//#endif
 	private int network_recordInboundTrafficSize(int packetSize, @Local(argsOnly = true) ChannelHandlerContext ctx)
 	{
-		NetworkStats.PacketInfo info = new NetworkStats.PacketInfo();
-		int headerSize = VarInt.getByteSize(packetSize);
+		PacketInfo info = new PacketInfo();
+		int headerSize = PacketInfo.getVarIntSize(packetSize);
 		info.headerSize = headerSize;
 		info.packetSize = packetSize;
 		info.packetRawSize = packetSize;  // fallback value
-		ctx.channel().attr(NetworkStats.ATTR_PACKET_INFO_INBOUND).set(info);
+		ctx.channel().attr(PacketInfo.ATTR_PACKET_INFO_INBOUND).set(info);
 		return packetSize;
 	}
 }

@@ -18,40 +18,47 @@
  * along with TMC Exporter.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package me.fallenbreath.tmcexporter.metric.collect.stats.server;
+package me.fallenbreath.tmcexporter.metric.collect;
 
 import io.netty.util.AttributeKey;
-import me.fallenbreath.tmcexporter.metric.collect.MetricCollector;
 import net.minecraft.network.ConnectionProtocol;
 
 //#if MC >= 1.20.5
 import net.minecraft.network.protocol.PacketType;
+//#else
+//$$ import net.minecraft.network.protocol.PacketFlow;
+//#endif
+//#if MC >= 1.20.2
+import net.minecraft.network.VarInt;
+//#else
+//$$ import net.minecraft.network.FriendlyByteBuf;
 //#endif
 
 /**
- * Notes: Concurrent access in network threads
+ * Packet identity and byte counts collected by the Netty pipeline.
  */
-public class NetworkStats
+public final class PacketInfo
 {
 	public static final AttributeKey<PacketInfo> ATTR_PACKET_INFO_INBOUND = AttributeKey.valueOf("me.fallenbreath.tmcexporter/packet_info_inbound");
 	public static final AttributeKey<PacketInfo> ATTR_PACKET_INFO_OUTBOUND = AttributeKey.valueOf("me.fallenbreath.tmcexporter/packet_info_outbound");
 
-	public static void record(PacketInfo info)
-	{
-		MetricCollector.current().ifPresent(service -> service.network.record(info));
-	}
+	public int headerSize = 0;  // len(varint(packetBuf))
+	public int packetSize = 0;  // len(packetBuf)
+	public int packetRawSize = -1;  // len(packetBufUncompressed)
+	public ConnectionProtocol protocol;
+	//#if MC >= 1.20.5
+	public PacketType<?> type;
+	//#else
+	//$$ public PacketFlow flow;
+	//$$ public Class<?> packetClass;
+	//#endif
 
-	public static class PacketInfo
+	public static int getVarIntSize(int value)
 	{
-		public int headerSize = 0;  // len(varint(packetBuf))
-		public int packetSize = 0;  // len(packetBuf)
-		public int packetRawSize = -1;  // len(packetBufUncompressed)
-		//#if MC >= 1.20.5
-		public ConnectionProtocol protocol;
-		public PacketType<?> type;
+		//#if MC >= 1.20.2
+		return VarInt.getByteSize(value);
 		//#else
-		//$$ public ConnectionProtocol.CodecData<?> codec;
-		//$$ public Class<?> packetClass;
+		//$$ return FriendlyByteBuf.getVarIntSize(value);
 		//#endif
 	}
 }

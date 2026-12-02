@@ -21,7 +21,6 @@
 package me.fallenbreath.tmcexporter.mixins.metric.mod.fabriccarpet;
 
 import carpet.utils.SpawnReporter;
-import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
 import me.fallenbreath.conditionalmixin.api.annotation.Condition;
 import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
 import me.fallenbreath.tmcexporter.metric.common.Dimension;
@@ -36,49 +35,74 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.function.BiFunction;
+import java.util.function.BiConsumer;
+
+//#if MC >= 1.20.2
+import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
+//#else
+//$$ import java.util.HashMap;
+//#endif
 
 @Restriction(require = @Condition(ModIds.carpet))
 @Mixin(SpawnReporter.class)
 public abstract class SpawnReporterMixin
 {
+	//#if MC >= 1.20.2
 	@Shadow(remap = false) @Final @Mutable public static Object2LongOpenHashMap<Pair<ResourceKey<Level>, MobCategory>> spawn_ticks_full;
 	@Shadow(remap = false) @Final @Mutable public static Object2LongOpenHashMap<Pair<ResourceKey<Level>, MobCategory>> spawn_ticks_fail;
 	@Shadow(remap = false) @Final @Mutable public static Object2LongOpenHashMap<Pair<ResourceKey<Level>, MobCategory>> spawn_ticks_succ;
 	@Shadow(remap = false) @Final @Mutable public static Object2LongOpenHashMap<Pair<ResourceKey<Level>, MobCategory>> spawn_ticks_spawns;
+	//#else
+	//$$ @Shadow(remap = false) @Final @Mutable public static HashMap<Pair<ResourceKey<Level>, MobCategory>, Long> spawn_ticks_full;
+	//$$ @Shadow(remap = false) @Final @Mutable public static HashMap<Pair<ResourceKey<Level>, MobCategory>, Long> spawn_ticks_fail;
+	//$$ @Shadow(remap = false) @Final @Mutable public static HashMap<Pair<ResourceKey<Level>, MobCategory>, Long> spawn_ticks_succ;
+	//$$ @Shadow(remap = false) @Final @Mutable public static HashMap<Pair<ResourceKey<Level>, MobCategory>, Long> spawn_ticks_spawns;
+	//#endif
 
 	@Unique
-	private static <K> Object2LongOpenHashMap<K> hookObject2LongOpenHashMapAddTo(BiFunction<K, Long, Void> callback)
+	//#if MC >= 1.20.2
+	private static <K> Object2LongOpenHashMap<K> observeIncrements(BiConsumer<K, Long> callback)
 	{
 		return new Object2LongOpenHashMap<K>()
 		{
 			@Override
 			public long addTo(K key, long incr)
 			{
-				callback.apply(key, incr);
+				callback.accept(key, incr);
 				return super.addTo(key, incr);
 			}
 		};
 	}
+	//#else
+	//$$ private static <K> HashMap<K, Long> observeIncrements(BiConsumer<K, Long> callback)
+	//$$ {
+	//$$ 	return new HashMap<K, Long>()
+	//$$ 	{
+	//$$ 		@Override
+	//$$ 		public Long put(K key, Long value)
+	//$$ 		{
+	//$$ 			Long previous = super.put(key, value);
+	//$$ 			// Carpet writes absolute totals and resets them to zero when tracking restarts.
+	//$$ 			if (previous != null && value > previous)
+	//$$ 			{
+	//$$ 				callback.accept(key, value - previous);
+	//$$ 			}
+	//$$ 			return previous;
+	//$$ 		}
+	//$$ 	};
+	//$$ }
+	//#endif
 
 	@Inject(method = "<clinit>", at = @At("TAIL"))
 	private static void hackForRecordAdd(CallbackInfo ci)
 	{
-		spawn_ticks_full = hookObject2LongOpenHashMapAddTo((key, incr) -> {
-			MetricCollector.current().ifPresent(service -> service.carpet.recordSpawnRecorderSpawnTicksFullAdd(Dimension.of(key.getLeft()), key.getRight(), incr));
-			return null;
-		});
-		spawn_ticks_fail = hookObject2LongOpenHashMapAddTo((key, incr) -> {
-			MetricCollector.current().ifPresent(service -> service.carpet.recordSpawnRecorderSpawnTicksFailAdd(Dimension.of(key.getLeft()), key.getRight(), incr));
-			return null;
-		});
-		spawn_ticks_succ = hookObject2LongOpenHashMapAddTo((key, incr) -> {
-			MetricCollector.current().ifPresent(service -> service.carpet.recordSpawnRecorderSpawnTicksSuccAdd(Dimension.of(key.getLeft()), key.getRight(), incr));
-			return null;
-		});
-		spawn_ticks_spawns = hookObject2LongOpenHashMapAddTo((key, incr) -> {
-			MetricCollector.current().ifPresent(service -> service.carpet.recordSpawnRecorderSpawnTicksSpawnsAdd(Dimension.of(key.getLeft()), key.getRight(), incr));
-			return null;
-		});
+		spawn_ticks_full = observeIncrements((key, incr) ->
+				MetricCollector.current().ifPresent(service -> service.carpet.recordSpawnRecorderSpawnTicksFullAdd(Dimension.of(key.getLeft()), key.getRight(), incr)));
+		spawn_ticks_fail = observeIncrements((key, incr) ->
+				MetricCollector.current().ifPresent(service -> service.carpet.recordSpawnRecorderSpawnTicksFailAdd(Dimension.of(key.getLeft()), key.getRight(), incr)));
+		spawn_ticks_succ = observeIncrements((key, incr) ->
+				MetricCollector.current().ifPresent(service -> service.carpet.recordSpawnRecorderSpawnTicksSuccAdd(Dimension.of(key.getLeft()), key.getRight(), incr)));
+		spawn_ticks_spawns = observeIncrements((key, incr) ->
+				MetricCollector.current().ifPresent(service -> service.carpet.recordSpawnRecorderSpawnTicksSpawnsAdd(Dimension.of(key.getLeft()), key.getRight(), incr)));
 	}
 }

@@ -23,7 +23,8 @@ package me.fallenbreath.tmcexporter.mixins.metric.server.network.outbound;
 import com.llamalad7.mixinextras.sugar.Local;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.util.Attribute;
-import me.fallenbreath.tmcexporter.metric.collect.stats.server.NetworkStats;
+import me.fallenbreath.tmcexporter.metric.collect.MetricCollector;
+import me.fallenbreath.tmcexporter.metric.collect.PacketInfo;
 import net.minecraft.network.Varint21LengthFieldPrepender;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -39,9 +40,13 @@ public abstract class Varint21LengthFieldPrependerMixin
 			method = "encode(Lio/netty/channel/ChannelHandlerContext;Lio/netty/buffer/ByteBuf;Lio/netty/buffer/ByteBuf;)V",
 			at = @At(
 					value = "INVOKE",
+					//#if MC >= 1.20.2
 					target = "Lio/netty/buffer/ByteBuf;ensureWritable(I)Lio/netty/buffer/ByteBuf;",
-					ordinal = 0,
-					remap = false
+					remap = false,
+					//#else
+					//$$ target = "Lnet/minecraft/network/FriendlyByteBuf;ensureWritable(I)Lio/netty/buffer/ByteBuf;",
+					//#endif
+					ordinal = 0
 			),
 			remap = true
 	)
@@ -52,7 +57,7 @@ public abstract class Varint21LengthFieldPrependerMixin
 			@Local(ordinal = 1) int headerSize
 	)
 	{
-		Attribute<NetworkStats.PacketInfo> attr = ctx.channel().attr(NetworkStats.ATTR_PACKET_INFO_OUTBOUND);
+		Attribute<PacketInfo> attr = ctx.channel().attr(PacketInfo.ATTR_PACKET_INFO_OUTBOUND);
 		Optional.ofNullable(attr.get()).ifPresent(info -> {
 			info.headerSize = headerSize;
 			info.packetSize = packetSize;
@@ -60,7 +65,7 @@ public abstract class Varint21LengthFieldPrependerMixin
 			{
 				info.packetRawSize = packetSize;  // fallback
 			}
-			NetworkStats.record(info);
+			MetricCollector.current().ifPresent(service -> service.network.record(info));
 		});
 		attr.set(null);
 	}

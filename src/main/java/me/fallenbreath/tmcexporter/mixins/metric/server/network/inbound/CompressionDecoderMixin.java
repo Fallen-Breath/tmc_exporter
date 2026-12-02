@@ -24,9 +24,8 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
-import me.fallenbreath.tmcexporter.metric.collect.stats.server.NetworkStats;
+import me.fallenbreath.tmcexporter.metric.collect.PacketInfo;
 import net.minecraft.network.CompressionDecoder;
-import net.minecraft.network.VarInt;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -39,7 +38,11 @@ public abstract class CompressionDecoderMixin
 			method = "decode",
 			at = @At(
 					value = "INVOKE",
+					//#if MC >= 1.20.2
 					target = "Lnet/minecraft/network/VarInt;read(Lio/netty/buffer/ByteBuf;)I",
+					//#else
+					//$$ target = "Lnet/minecraft/network/FriendlyByteBuf;readVarInt()I",
+					//#endif
 					ordinal = 0
 			)
 	)
@@ -49,8 +52,8 @@ public abstract class CompressionDecoderMixin
 			@Local(argsOnly = true) ByteBuf buf
 	)
 	{
-		Optional.ofNullable(ctx.channel().attr(NetworkStats.ATTR_PACKET_INFO_INBOUND).get()).ifPresent(info -> {
-			int compressHeaderSize = VarInt.getByteSize(uncompressedSize);
+		Optional.ofNullable(ctx.channel().attr(PacketInfo.ATTR_PACKET_INFO_INBOUND).get()).ifPresent(info -> {
+			int compressHeaderSize = PacketInfo.getVarIntSize(uncompressedSize);
 			if (uncompressedSize == 0)
 			{
 				info.packetRawSize = compressHeaderSize + buf.readableBytes();
