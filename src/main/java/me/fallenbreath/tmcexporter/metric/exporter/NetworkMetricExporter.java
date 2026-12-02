@@ -26,11 +26,16 @@ import me.fallenbreath.tmcexporter.metric.registry.MetricRegistry;
 import me.fallenbreath.tmcexporter.metric.registry.vanilla.NetworkMetrics;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.protocol.PacketFlow;
-import net.minecraft.network.protocol.PacketType;
 
-import java.util.EnumMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+
+//#if MC >= 1.20.5
+import net.minecraft.network.protocol.PacketType;
+import java.util.EnumMap;
+//#else
+//$$ import me.fallenbreath.tmcexporter.metric.common.LegacyPacketNames;
+//#endif
 
 public class NetworkMetricExporter
 {
@@ -49,26 +54,41 @@ public class NetworkMetricExporter
 	}
 
 	private final NetworkMetrics metrics;
+	//#if MC >= 1.20.5
 	private final Map<ConnectionProtocol, Map<PacketType<?>, Counters>> protocols = new EnumMap<>(ConnectionProtocol.class);
+	//#else
+	//$$ private final Map<ConnectionProtocol.CodecData<?>, Map<Class<?>, Counters>> codecs = new ConcurrentHashMap<>();
+	//#endif
 
 	public NetworkMetricExporter(MetricRegistry registry)
 	{
 		this.metrics = new NetworkMetrics(registry);
+		//#if MC >= 1.20.5
 		for (ConnectionProtocol protocol : ConnectionProtocol.values())
 		{
 			this.protocols.put(protocol, new ConcurrentHashMap<>());
 		}
+		//#endif
 	}
 
 	public void record(NetworkStats.PacketInfo info)
 	{
-		Counters counters = this.protocols.get(info.protocol).computeIfAbsent(info.type, type -> {
-			String direction = type.flow() == PacketFlow.SERVERBOUND ? "inbound" : "outbound";
-			String[] labels = {direction, info.protocol.id(), type.id().toString()};
-			return new Counters(this.metrics.packets.labelValues(labels), this.metrics.rawBytes.labelValues(labels), this.metrics.transferBytes.labelValues(labels));
-		});
+		//#if MC >= 1.20.5
+		Counters counters = this.protocols.get(info.protocol).computeIfAbsent(info.type,
+				type -> this.createCounters(type.flow(), info.protocol, type.id().toString()));
+		//#else
+		//$$ Counters counters = this.codecs.computeIfAbsent(info.codec, codec -> new ConcurrentHashMap<>())
+		//$$ 		.computeIfAbsent(info.packetClass, type -> this.createCounters(info.codec.flow(), info.codec.protocol(), LegacyPacketNames.get(type)));
+		//#endif
 		counters.packets.inc();
 		counters.rawBytes.inc(info.packetRawSize + info.headerSize);
 		counters.transferBytes.inc(info.packetSize + info.headerSize);
+	}
+
+	private Counters createCounters(PacketFlow flow, ConnectionProtocol protocol, String name)
+	{
+		String direction = flow == PacketFlow.SERVERBOUND ? "inbound" : "outbound";
+		String[] labels = {direction, protocol.id(), name};
+		return new Counters(this.metrics.packets.labelValues(labels), this.metrics.rawBytes.labelValues(labels), this.metrics.transferBytes.labelValues(labels));
 	}
 }

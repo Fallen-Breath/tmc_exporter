@@ -67,7 +67,11 @@ public class BlockEntityCollector
 			Map<BlockEntityType<?>, int[]> totals = new HashMap<>();
 			for (ChunkHolder holder : ((ChunkMapAccessor)level.getChunkSource().chunkMap).getUpdatingChunkMap().values())
 			{
+				//#if MC >= 1.20.5
 				LevelChunk chunk = holder.getFullChunkFuture().getNow(ChunkHolder.UNLOADED_LEVEL_CHUNK).orElse(null);
+				//#else
+				//$$ LevelChunk chunk = holder.getFullChunk();
+				//#endif
 				if (chunk != null)
 				{
 					for (BlockEntity entity : chunk.getBlockEntities().values())

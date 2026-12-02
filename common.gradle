@@ -93,6 +93,7 @@ dependencies {
 	}
 
 	// libs
+	compileOnly "io.prometheus:prometheus-metrics-annotations:${project.prometheus_libs_version}"
 	shadow(implementation("io.prometheus:prometheus-metrics-core:${project.prometheus_libs_version}"))
 	shadow(implementation("io.prometheus:prometheus-metrics-exposition-textformats:${project.prometheus_libs_version}"))
     if (nettyVersion != null) {

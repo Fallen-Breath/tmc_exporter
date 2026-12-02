@@ -23,7 +23,10 @@ package me.fallenbreath.tmcexporter.metric.collect.stats.server;
 import io.netty.util.AttributeKey;
 import me.fallenbreath.tmcexporter.metric.collect.MetricCollector;
 import net.minecraft.network.ConnectionProtocol;
+
+//#if MC >= 1.20.5
 import net.minecraft.network.protocol.PacketType;
+//#endif
 
 /**
  * Notes: Concurrent access in network threads
@@ -43,7 +46,12 @@ public class NetworkStats
 		public int headerSize = 0;  // len(varint(packetBuf))
 		public int packetSize = 0;  // len(packetBuf)
 		public int packetRawSize = -1;  // len(packetBufUncompressed)
+		//#if MC >= 1.20.5
 		public ConnectionProtocol protocol;
 		public PacketType<?> type;
+		//#else
+		//$$ public ConnectionProtocol.CodecData<?> codec;
+		//$$ public Class<?> packetClass;
+		//#endif
 	}
 }
