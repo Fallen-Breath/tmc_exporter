@@ -46,7 +46,9 @@ public abstract class MinecraftServerMixin
 		TmcExporterHooks.onServerStop();
 	}
 
-	//#if MC >= 1.21.9
+	//#if MC >= 1.21.11
+	//$$ @Inject(method = "processPacketsAndTick", at = @At("HEAD"))
+	//#elseif MC >= 1.21.9
 	//$$ @Inject(
 	//$$ 		method = "runServer",
 	//$$ 		at = @At(

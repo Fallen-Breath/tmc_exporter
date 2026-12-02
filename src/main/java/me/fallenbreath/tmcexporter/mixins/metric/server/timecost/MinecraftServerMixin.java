@@ -76,8 +76,14 @@ public abstract class MinecraftServerMixin
 	}
 
 	@Inject(
-			//#if MC >= 1.21.9
+			//#if MC >= 1.21.11
+			//$$ method = {"processPacketsAndTick", "waitUntilNextTick"},
+			//#elseif MC >= 1.21.9
 			//$$ method = {"runServer", "waitUntilNextTick"},
+			//#else
+			method = "waitUntilNextTick",
+			//#endif
+			//#if MC >= 1.21.9
 			//$$ at = {
 			//$$ 		@At(
 			//$$ 				value = "INVOKE",
@@ -89,7 +95,6 @@ public abstract class MinecraftServerMixin
 			//$$ 		)
 			//$$ }
 			//#else
-			method = "waitUntilNextTick",
 			at = @At("HEAD")
 			//#endif
 	)
@@ -99,8 +104,14 @@ public abstract class MinecraftServerMixin
 	}
 
 	@Inject(
-			//#if MC >= 1.21.9
+			//#if MC >= 1.21.11
+			//$$ method = {"processPacketsAndTick", "waitUntilNextTick"},
+			//#elseif MC >= 1.21.9
 			//$$ method = {"runServer", "waitUntilNextTick"},
+			//#else
+			method = "waitUntilNextTick",
+			//#endif
+			//#if MC >= 1.21.9
 			//$$ at = {
 			//$$ 		@At(
 			//$$ 				value = "INVOKE",
@@ -114,7 +125,6 @@ public abstract class MinecraftServerMixin
 			//$$ 		)
 			//$$ }
 			//#else
-			method = "waitUntilNextTick",
 			at = @At(
 					value = "INVOKE",
 					target = "Lnet/minecraft/server/MinecraftServer;runAllTasks()V",
