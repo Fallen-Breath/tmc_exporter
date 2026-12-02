@@ -43,7 +43,7 @@ public class TimeCostRecorder<K>
 
 	public void forEach(BiConsumer<K, Long> consumer)
 	{
-		this.timeCost.forEach(consumer);
+		this.timeCost.object2LongEntrySet().fastForEach(entry -> consumer.accept(entry.getKey(), entry.getLongValue()));
 	}
 
 	public long getCost(K key)
