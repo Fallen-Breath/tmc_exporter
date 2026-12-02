@@ -22,6 +22,7 @@ package me.fallenbreath.tmcexporter.metric.collect;
 
 import io.prometheus.metrics.core.metrics.Gauge;
 import me.fallenbreath.tmcexporter.metric.common.ChunkStatus;
+import me.fallenbreath.tmcexporter.metric.common.Dimension;
 import me.fallenbreath.tmcexporter.metric.registry.MetricRegistry;
 import me.fallenbreath.tmcexporter.metric.registry.vanilla.ChunkMetrics;
 import me.fallenbreath.tmcexporter.mixins.access.ChunkMapAccessor;
@@ -40,12 +41,12 @@ public class ChunkCollector
 
 	public void added(ServerLevel level)
 	{
-		this.metrics.added.labelValues(level.dimension().location().toString()).inc();
+		this.metrics.added.labelValues(Dimension.of(level).toString()).inc();
 	}
 
 	public void removed(ServerLevel level)
 	{
-		this.metrics.removed.labelValues(level.dimension().location().toString()).inc();
+		this.metrics.removed.labelValues(Dimension.of(level).toString()).inc();
 	}
 
 	public void sample(MinecraftServer server, MetricRegistry batch)
@@ -60,7 +61,7 @@ public class ChunkCollector
 			}
 			for (ChunkStatus status : ChunkStatus.values())
 			{
-				count.labelValues(level.dimension().location().toString(), status.toString()).set(totals[status.ordinal()]);
+				count.labelValues(Dimension.of(level).toString(), status.toString()).set(totals[status.ordinal()]);
 			}
 		}
 	}

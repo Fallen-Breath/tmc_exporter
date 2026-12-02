@@ -21,6 +21,7 @@
 package me.fallenbreath.tmcexporter.metric.collect;
 
 import io.prometheus.metrics.core.metrics.Gauge;
+import me.fallenbreath.tmcexporter.metric.common.Dimension;
 import me.fallenbreath.tmcexporter.metric.registry.MetricRegistry;
 import me.fallenbreath.tmcexporter.metric.registry.vanilla.EntityMetrics;
 import me.fallenbreath.tmcexporter.mixins.metric.dimension.entity.PersistentEntitySectionManagerAccessor;
@@ -53,12 +54,12 @@ public class EntityCollector
 
 	public void added(Level level, Entity entity)
 	{
-		this.metrics.added.labelValues(level.dimension().location().toString(), IdentifierUtils.of(entity.getType()).toString()).inc();
+		this.metrics.added.labelValues(Dimension.of(level).toString(), IdentifierUtils.of(entity.getType()).toString()).inc();
 	}
 
 	public void removed(Level level, Entity entity)
 	{
-		this.metrics.removed.labelValues(level.dimension().location().toString(), IdentifierUtils.of(entity.getType()).toString()).inc();
+		this.metrics.removed.labelValues(Dimension.of(level).toString(), IdentifierUtils.of(entity.getType()).toString()).inc();
 	}
 
 	@SuppressWarnings("unchecked")
@@ -67,7 +68,7 @@ public class EntityCollector
 		Gauge count = EntityMetrics.count(batch);
 		for (ServerLevel level : server.getAllLevels())
 		{
-			String dimension = level.dimension().location().toString();
+			String dimension = Dimension.of(level).toString();
 			PersistentEntitySectionManager<Entity> manager = ((ServerLevelAccessor)level).getEntityManager();
 			EntitySectionStorage<Entity> sections = ((PersistentEntitySectionManagerAccessor<Entity>)manager).getSectionStorage();
 			Map<EntityType<?>, int[]> totals = new HashMap<>();

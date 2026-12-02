@@ -26,9 +26,14 @@ import me.fallenbreath.tmcexporter.metric.registry.MetricRegistry;
 import me.fallenbreath.tmcexporter.metric.registry.jvm.JvmMetrics;
 import me.fallenbreath.tmcexporter.metric.registry.vanilla.ServerMetrics;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 
 import java.lang.management.ManagementFactory;
 import java.lang.management.MemoryMXBean;
+
+//#if MC < 1.16
+//$$ import net.minecraft.world.level.dimension.DimensionType;
+//#endif
 
 public final class ServerMetricsCollector
 {
@@ -37,8 +42,12 @@ public final class ServerMetricsCollector
 	public ServerMetricsCollector(MinecraftServer server, MetricRegistry metrics)
 	{
 		this.server = server;
-		ServerMetrics.information(metrics)
-				.labelValues(server.getWorldData().getLevelName()).set(1);
+		//#if MC >= 1.16
+		String levelName = server.getWorldData().getLevelName();
+		//#else
+		//$$ String levelName = server.getLevelIdName();
+		//#endif
+		ServerMetrics.information(metrics).labelValues(levelName).set(1);
 		ExporterMetrics.exporterInformation(metrics)
 				.labelValues(TmcExporterMod.MOD_NAME, TmcExporterMod.MOD_VERSION).set(1);
 		ServerMetrics.startTime(metrics).set(System.currentTimeMillis() / 1000.0);
@@ -56,7 +65,12 @@ public final class ServerMetricsCollector
 	{
 		ServerMetrics.playerCount(batch).set(this.server.getPlayerCount());
 		ServerMetrics.playerMax(batch).set(this.server.getMaxPlayers());
-		ServerMetrics.gameTime(batch).set(this.server.overworld().getGameTime());
-		ServerMetrics.dayTime(batch).set(this.server.overworld().getDayTime());
+		//#if MC >= 1.16
+		ServerLevel overworld = this.server.overworld();
+		//#else
+		//$$ ServerLevel overworld = this.server.getLevel(DimensionType.OVERWORLD);
+		//#endif
+		ServerMetrics.gameTime(batch).set(overworld.getGameTime());
+		ServerMetrics.dayTime(batch).set(overworld.getDayTime());
 	}
 }

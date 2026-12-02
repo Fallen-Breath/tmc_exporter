@@ -29,6 +29,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+//#if MC < 1.16
+//$$ import net.minecraft.world.entity.global.LightningBolt;
+//#endif
+
 /**
  * mc >= 1.17: subproject 1.21.4 (main project)
  * mc <  1.17: subproject 1.16.5                 <--------
@@ -66,4 +70,26 @@ public abstract class ServerLevelMixin
 		}
 		return previous;
 	}
+
+	//#if MC < 1.16
+	//$$ @Inject(method = "addGlobalEntity", at = @At("RETURN"))
+	//$$ private void countGlobalEntityAdd(LightningBolt entity, CallbackInfo ci)
+	//$$ {
+	//$$ 	MetricCollector.current().ifPresent(service -> service.entities.added((ServerLevel)(Object)this, entity));
+	//$$ }
+
+	//$$ @ModifyExpressionValue(
+	//$$ 		method = "tick",
+	//$$ 		at = @At(
+	//$$ 				value = "INVOKE",
+	//$$ 				target = "Ljava/util/List;remove(I)Ljava/lang/Object;",
+	//$$ 				remap = false
+	//$$ 		)
+	//$$ )
+	//$$ private Object countGlobalEntityRemove(Object entity)
+	//$$ {
+	//$$ 	MetricCollector.current().ifPresent(service -> service.entities.removed((ServerLevel)(Object)this, (Entity)entity));
+	//$$ 	return entity;
+	//$$ }
+	//#endif
 }

@@ -30,7 +30,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(MinecraftServer.class)
 public abstract class MinecraftServerMixin
 {
+	//#if MC >= 1.16
 	@Inject(method = "runServer", at = @At("HEAD"))
+	//#else
+	//$$ @Inject(method = "run", at = @At("HEAD"), remap = false)
+	//#endif
 	private void serverStartHook(CallbackInfo ci)
 	{
 		TmcExporterHooks.onServerStart((MinecraftServer)(Object)this);

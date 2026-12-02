@@ -25,6 +25,7 @@ import io.prometheus.metrics.core.metrics.Histogram;
 import io.prometheus.metrics.model.registry.MultiCollector;
 import io.prometheus.metrics.model.snapshots.MetricSnapshots;
 import me.fallenbreath.tmcexporter.config.SamplingConfig;
+import me.fallenbreath.tmcexporter.metric.common.Dimension;
 import me.fallenbreath.tmcexporter.metric.common.GamePhase;
 import me.fallenbreath.tmcexporter.metric.exporter.FabricCarpetExporter;
 import me.fallenbreath.tmcexporter.metric.exporter.NetworkMetricExporter;
@@ -154,7 +155,7 @@ public class MetricCollector
 		this.ticking = false;
 		this.tickMetrics.serverTicks.inc();
 		this.flushPhases("", this.serverPhases);
-		this.worldPhases.forEach((world, phases) -> this.flushPhases(world.dimension().location().toString(), phases));
+		this.worldPhases.forEach((world, phases) -> this.flushPhases(Dimension.of(world).toString(), phases));
 		this.sampleIfDue();
 		this.tickMetrics.tickDuration.observe((System.nanoTime() - this.tickStartNs) / 1e9);
 	}

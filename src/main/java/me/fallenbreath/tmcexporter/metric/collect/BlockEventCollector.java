@@ -22,6 +22,7 @@ package me.fallenbreath.tmcexporter.metric.collect;
 
 import io.prometheus.metrics.core.metrics.Gauge;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import me.fallenbreath.tmcexporter.metric.common.Dimension;
 import me.fallenbreath.tmcexporter.metric.registry.MetricRegistry;
 import me.fallenbreath.tmcexporter.metric.registry.vanilla.BlockEventMetrics;
 import me.fallenbreath.tmcexporter.mixins.metric.dimension.blockevent.ServerLevelAccessor;
@@ -42,12 +43,12 @@ public class BlockEventCollector
 
 	public void added(ServerLevel level, Block block)
 	{
-		this.metrics.added.labelValues(level.dimension().location().toString(), IdentifierUtils.of(block).toString()).inc();
+		this.metrics.added.labelValues(Dimension.of(level).toString(), IdentifierUtils.of(block).toString()).inc();
 	}
 
 	public void removed(ServerLevel level, Block block, boolean success)
 	{
-		String dimension = level.dimension().location().toString();
+		String dimension = Dimension.of(level).toString();
 		String id = IdentifierUtils.of(block).toString();
 		this.metrics.removed.labelValues(dimension, id).inc();
 		if (success)
@@ -66,7 +67,7 @@ public class BlockEventCollector
 			{
 				totals.addTo(event.block(), 1);
 			}
-			String dimension = level.dimension().location().toString();
+			String dimension = Dimension.of(level).toString();
 			totals.forEach((block, amount) -> count.labelValues(dimension, IdentifierUtils.of(block).toString()).set(amount));
 		}
 	}

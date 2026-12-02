@@ -24,6 +24,7 @@ import io.prometheus.metrics.core.datapoints.CounterDataPoint;
 import io.prometheus.metrics.core.datapoints.DistributionDataPoint;
 import io.prometheus.metrics.core.metrics.Gauge;
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
+import me.fallenbreath.tmcexporter.metric.common.Dimension;
 import me.fallenbreath.tmcexporter.metric.common.TileTickKey;
 import me.fallenbreath.tmcexporter.metric.common.TileTickType;
 import me.fallenbreath.tmcexporter.metric.registry.MetricRegistry;
@@ -63,7 +64,7 @@ public class ScheduledTickCollector
 
 		private WorldCounters(ServerLevel level)
 		{
-			this.dimension = level.dimension().location().toString();
+			this.dimension = Dimension.of(level).toString();
 			for (TileTickType type : TileTickType.values())
 			{
 				this.distributions[type.ordinal()] = metrics.perTick.labelValues(this.dimension, type.toString());
@@ -129,7 +130,7 @@ public class ScheduledTickCollector
 		Gauge byId = ScheduledTickMetrics.pendingById(batch);
 		for (ServerLevel level : server.getAllLevels())
 		{
-			String dimension = level.dimension().location().toString();
+			String dimension = Dimension.of(level).toString();
 			Object2LongOpenHashMap<Object> totals = TileTickQueueUtils.countByType(level);
 			long[] counts = new long[TileTickType.values().length];
 			totals.forEach((object, n) -> {

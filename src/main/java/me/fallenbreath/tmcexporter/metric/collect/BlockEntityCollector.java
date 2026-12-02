@@ -21,6 +21,7 @@
 package me.fallenbreath.tmcexporter.metric.collect;
 
 import io.prometheus.metrics.core.metrics.Gauge;
+import me.fallenbreath.tmcexporter.metric.common.Dimension;
 import me.fallenbreath.tmcexporter.metric.registry.MetricRegistry;
 import me.fallenbreath.tmcexporter.metric.registry.vanilla.BlockEntityMetrics;
 import me.fallenbreath.tmcexporter.mixins.access.ChunkMapAccessor;
@@ -56,12 +57,12 @@ public class BlockEntityCollector
 
 	public void added(Level level, BlockEntity entity)
 	{
-		this.metrics.added.labelValues(level.dimension().location().toString(), IdentifierUtils.of(entity.getType()).toString()).inc();
+		this.metrics.added.labelValues(Dimension.of(level).toString(), IdentifierUtils.of(entity.getType()).toString()).inc();
 	}
 
 	public void removed(Level level, BlockEntity entity)
 	{
-		this.metrics.removed.labelValues(level.dimension().location().toString(), IdentifierUtils.of(entity.getType()).toString()).inc();
+		this.metrics.removed.labelValues(Dimension.of(level).toString(), IdentifierUtils.of(entity.getType()).toString()).inc();
 	}
 
 	public void sample(MinecraftServer server, MetricRegistry batch)
@@ -106,7 +107,7 @@ public class BlockEntityCollector
 			//$$ 	}
 			//$$ }
 			//#endif
-			String dimension = level.dimension().location().toString();
+			String dimension = Dimension.of(level).toString();
 			totals.forEach((type, counts) -> {
 				String id = IdentifierUtils.of(type).toString();
 				loaded.labelValues(dimension, id).set(counts[0]);

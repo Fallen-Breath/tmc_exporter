@@ -28,6 +28,10 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 import java.util.Map;
 import java.util.UUID;
 
+//#if MC < 1.16
+//$$ import java.util.List;
+//#endif
+
 /**
  * mc >= 1.17: subproject 1.21.4 (main project)
  * mc <  1.17: subproject 1.16.5                 <--------
@@ -39,4 +43,9 @@ public interface ServerLevelAccessor
 {
 	@Accessor
 	Map<UUID, Entity> getEntitiesByUuid();
+
+	//#if MC < 1.16
+	//$$ @Accessor
+	//$$ List<Entity> getGlobalEntities();
+	//#endif
 }

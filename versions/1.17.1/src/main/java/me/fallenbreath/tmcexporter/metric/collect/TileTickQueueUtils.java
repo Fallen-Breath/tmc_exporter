@@ -24,7 +24,6 @@ import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
 import it.unimi.dsi.fastutil.shorts.ShortList;
 import me.fallenbreath.tmcexporter.metric.collect.fake.ChunksWithLocalTileTicks;
 import me.fallenbreath.tmcexporter.metric.common.TileTickType;
-import me.fallenbreath.tmcexporter.mixins.metric.dimension.tiletick.ChunkTileTickListAccessor;
 import me.fallenbreath.tmcexporter.mixins.metric.dimension.tiletick.ProtoTickListAccessor;
 import me.fallenbreath.tmcexporter.mixins.metric.dimension.tiletick.TileTickListAccessor;
 import net.minecraft.core.BlockPos;
@@ -34,6 +33,10 @@ import net.minecraft.world.level.TickList;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.ProtoTickList;
+
+//#if MC >= 1.16
+import me.fallenbreath.tmcexporter.mixins.metric.dimension.tiletick.ChunkTileTickListAccessor;
+//#endif
 
 /**
  * mc >  1.17.1: subproject 1.21.4 (main project)
@@ -66,7 +69,11 @@ public final class TileTickQueueUtils
 	{
 		if (list instanceof ChunkTickList<?>)
 		{
+			//#if MC >= 1.16
 			((ChunkTileTickListAccessor<?>)list).getTicks().forEach(tick -> counts.addTo(tick.type, 1));
+			//#else
+			//$$ ((ChunkTickList<?>)list).ticks().forEach(tick -> counts.addTo(tick.getType(), 1));
+			//#endif
 		}
 		else if (list instanceof ProtoTickList<?>)
 		{

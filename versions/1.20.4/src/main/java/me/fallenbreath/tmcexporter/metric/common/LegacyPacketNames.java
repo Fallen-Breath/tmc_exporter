@@ -177,7 +177,11 @@ public final class LegacyPacketNames
 		NAMES.put(ClientboundRemoveMobEffectPacket.class, "minecraft:remove_mob_effect");
 		NAMES.put(ClientboundRespawnPacket.class, "minecraft:respawn");
 		NAMES.put(ClientboundRotateHeadPacket.class, "minecraft:rotate_head");
+		//#if MC >= 1.16.2
 		NAMES.put(ClientboundSectionBlocksUpdatePacket.class, "minecraft:section_blocks_update");
+		//#else
+		//$$ NAMES.put(ClientboundChunkBlocksUpdatePacket.class, "minecraft:chunk_blocks_update");  // Exporter-defined name
+		//#endif
 		NAMES.put(ClientboundSelectAdvancementsTabPacket.class, "minecraft:select_advancements_tab");
 		NAMES.put(ClientboundSetCameraPacket.class, "minecraft:set_camera");
 		NAMES.put(ClientboundSetCarriedItemPacket.class, "minecraft:set_carried_item");
@@ -222,7 +226,9 @@ public final class LegacyPacketNames
 		NAMES.put(ServerboundEditBookPacket.class, "minecraft:edit_book");
 		NAMES.put(ServerboundEntityTagQuery.class, "minecraft:entity_tag_query");
 		NAMES.put(ServerboundInteractPacket.class, "minecraft:interact");
+		//#if MC >= 1.16
 		NAMES.put(ServerboundJigsawGeneratePacket.class, "minecraft:jigsaw_generate");
+		//#endif
 		NAMES.put(ServerboundLockDifficultyPacket.class, "minecraft:lock_difficulty");
 		NAMES.put(ServerboundMovePlayerPacket.Pos.class, "minecraft:move_player_pos");
 		NAMES.put(ServerboundMovePlayerPacket.PosRot.class, "minecraft:move_player_pos_rot");
@@ -235,8 +241,12 @@ public final class LegacyPacketNames
 		NAMES.put(ServerboundPlayerActionPacket.class, "minecraft:player_action");
 		NAMES.put(ServerboundPlayerCommandPacket.class, "minecraft:player_command");
 		NAMES.put(ServerboundPlayerInputPacket.class, "minecraft:player_input");
+		//#if MC >= 1.16.2
 		NAMES.put(ServerboundRecipeBookChangeSettingsPacket.class, "minecraft:recipe_book_change_settings");
 		NAMES.put(ServerboundRecipeBookSeenRecipePacket.class, "minecraft:recipe_book_seen_recipe");
+		//#else
+		//$$ NAMES.put(ServerboundRecipeBookUpdatePacket.class, "minecraft:recipe_book_update");  // Exporter-defined name
+		//#endif
 		NAMES.put(ServerboundRenameItemPacket.class, "minecraft:rename_item");
 		NAMES.put(ServerboundSeenAdvancementsPacket.class, "minecraft:seen_advancements");
 		NAMES.put(ServerboundSelectTradePacket.class, "minecraft:select_trade");
@@ -278,6 +288,9 @@ public final class LegacyPacketNames
 		//$$ NAMES.put(ClientboundSetTitlesPacket.class, "minecraft:set_titles");  // Exporter-defined name
 		//$$ NAMES.put(ServerboundContainerAckPacket.class, "minecraft:container_ack");  // Exporter-defined name
 		//$$ NAMES.put(ServerboundMovePlayerPacket.class, "minecraft:move_player_status_only");
+		//#endif
+		//#if MC < 1.16
+		//$$ NAMES.put(ClientboundAddGlobalEntityPacket.class, "minecraft:add_global_entity");  // Exporter-defined name
 		//#endif
 		//#if MC >= 1.17 && MC < 1.19
 		//$$ NAMES.put(ClientboundAddVibrationSignalPacket.class, "minecraft:add_vibration_signal");  // Exporter-defined name

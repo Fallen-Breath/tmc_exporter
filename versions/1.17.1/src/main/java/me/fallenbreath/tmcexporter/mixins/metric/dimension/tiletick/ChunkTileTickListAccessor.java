@@ -27,8 +27,9 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 import java.util.List;
 
 /**
- * mc >  1.17.1: subproject 1.21.4 (main project)
- * mc <= 1.17.1: subproject 1.17.1                 <--------
+ *          mc >  1.17.1: subproject 1.21.4 (main project)
+ * 1.15.2 < mc <= 1.17.1: subproject 1.17.1                 <--------
+ *          mc <= 1.15.2: subproject 1.15.2
  */
 @Mixin(ChunkTickList.class)
 public interface ChunkTileTickListAccessor<T>

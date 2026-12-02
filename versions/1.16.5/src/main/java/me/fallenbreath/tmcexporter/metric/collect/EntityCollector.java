@@ -21,6 +21,7 @@
 package me.fallenbreath.tmcexporter.metric.collect;
 
 import io.prometheus.metrics.core.metrics.Gauge;
+import me.fallenbreath.tmcexporter.metric.common.Dimension;
 import me.fallenbreath.tmcexporter.metric.registry.MetricRegistry;
 import me.fallenbreath.tmcexporter.metric.registry.vanilla.EntityMetrics;
 import me.fallenbreath.tmcexporter.mixins.metric.dimension.entity.ServerLevelAccessor;
@@ -33,6 +34,10 @@ import net.minecraft.world.level.Level;
 
 import java.util.HashMap;
 import java.util.Map;
+
+//#if MC < 1.16
+//$$ import com.google.common.collect.Iterables;
+//#endif
 
 /**
  * mc >= 1.17: subproject 1.21.4 (main project)
@@ -51,12 +56,12 @@ public class EntityCollector
 
 	public void added(Level level, Entity entity)
 	{
-		this.metrics.added.labelValues(level.dimension().location().toString(), IdentifierUtils.of(entity.getType()).toString()).inc();
+		this.metrics.added.labelValues(Dimension.of(level).toString(), IdentifierUtils.of(entity.getType()).toString()).inc();
 	}
 
 	public void removed(Level level, Entity entity)
 	{
-		this.metrics.removed.labelValues(level.dimension().location().toString(), IdentifierUtils.of(entity.getType()).toString()).inc();
+		this.metrics.removed.labelValues(Dimension.of(level).toString(), IdentifierUtils.of(entity.getType()).toString()).inc();
 	}
 
 	public void sample(MinecraftServer server, MetricRegistry batch)
@@ -64,9 +69,14 @@ public class EntityCollector
 		Gauge count = EntityMetrics.count(batch);
 		for (ServerLevel level : server.getAllLevels())
 		{
-			String dimension = level.dimension().location().toString();
+			String dimension = Dimension.of(level).toString();
 			Map<EntityType<?>, int[]> totals = new HashMap<>();
-			for (Entity entity : ((ServerLevelAccessor)level).getEntitiesByUuid().values())
+			ServerLevelAccessor accessor = (ServerLevelAccessor)level;
+			Iterable<Entity> entities = accessor.getEntitiesByUuid().values();
+			//#if MC < 1.16
+			//$$ entities = Iterables.concat(entities, accessor.getGlobalEntities());
+			//#endif
+			for (Entity entity : entities)
 			{
 				int index = level.getChunkSource().isEntityTickingChunk(entity) ? 1 : 0;
 				totals.computeIfAbsent(entity.getType(), type -> new int[2])[index]++;

@@ -26,9 +26,7 @@ import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
 import me.fallenbreath.tmcexporter.metric.collect.MetricCollector;
 import me.fallenbreath.tmcexporter.metric.common.Dimension;
 import me.fallenbreath.tmcexporter.utils.ModIds;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.level.Level;
 import org.apache.commons.lang3.tuple.Pair;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
@@ -37,6 +35,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.function.BiConsumer;
 
+//#if MC >= 1.16
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
+//#else
+//$$ import net.minecraft.world.level.dimension.DimensionType;
+//#endif
 //#if MC >= 1.20.2
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
 //#else
@@ -52,11 +56,16 @@ public abstract class SpawnReporterMixin
 	@Shadow(remap = false) @Final @Mutable public static Object2LongOpenHashMap<Pair<ResourceKey<Level>, MobCategory>> spawn_ticks_fail;
 	@Shadow(remap = false) @Final @Mutable public static Object2LongOpenHashMap<Pair<ResourceKey<Level>, MobCategory>> spawn_ticks_succ;
 	@Shadow(remap = false) @Final @Mutable public static Object2LongOpenHashMap<Pair<ResourceKey<Level>, MobCategory>> spawn_ticks_spawns;
-	//#else
+	//#elseif MC >= 1.16
 	//$$ @Shadow(remap = false) @Final @Mutable public static HashMap<Pair<ResourceKey<Level>, MobCategory>, Long> spawn_ticks_full;
 	//$$ @Shadow(remap = false) @Final @Mutable public static HashMap<Pair<ResourceKey<Level>, MobCategory>, Long> spawn_ticks_fail;
 	//$$ @Shadow(remap = false) @Final @Mutable public static HashMap<Pair<ResourceKey<Level>, MobCategory>, Long> spawn_ticks_succ;
 	//$$ @Shadow(remap = false) @Final @Mutable public static HashMap<Pair<ResourceKey<Level>, MobCategory>, Long> spawn_ticks_spawns;
+	//#else
+	//$$ @Shadow(remap = false) @Final @Mutable public static HashMap<Pair<DimensionType, MobCategory>, Long> spawn_ticks_full;
+	//$$ @Shadow(remap = false) @Final @Mutable public static HashMap<Pair<DimensionType, MobCategory>, Long> spawn_ticks_fail;
+	//$$ @Shadow(remap = false) @Final @Mutable public static HashMap<Pair<DimensionType, MobCategory>, Long> spawn_ticks_succ;
+	//$$ @Shadow(remap = false) @Final @Mutable public static HashMap<Pair<DimensionType, MobCategory>, Long> spawn_ticks_spawns;
 	//#endif
 
 	@Unique
@@ -93,7 +102,18 @@ public abstract class SpawnReporterMixin
 	//$$ }
 	//#endif
 
+	//#if MC >= 1.16
 	@Inject(method = "<clinit>", at = @At("TAIL"))
+	//#else
+	//$$ @Inject(
+	//$$ 		method = "<clinit>",
+	//$$ 		at = @At(
+	//$$ 				value = "INVOKE",
+	//$$ 				target = "Lcarpet/utils/SpawnReporter;reset_spawn_stats(Z)V",
+	//$$ 				remap = false
+	//$$ 		)
+	//$$ )
+	//#endif
 	private static void hackForRecordAdd(CallbackInfo ci)
 	{
 		spawn_ticks_full = observeIncrements((key, incr) ->
