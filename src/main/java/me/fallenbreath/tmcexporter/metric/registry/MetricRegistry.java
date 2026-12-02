@@ -23,62 +23,28 @@ package me.fallenbreath.tmcexporter.metric.registry;
 import io.prometheus.metrics.core.metrics.Counter;
 import io.prometheus.metrics.core.metrics.Gauge;
 import io.prometheus.metrics.core.metrics.Histogram;
-import io.prometheus.metrics.core.metrics.Summary;
 import io.prometheus.metrics.model.registry.PrometheusRegistry;
-import org.jetbrains.annotations.Nullable;
 
-import java.util.function.Consumer;
-
-public class MetricRegistry
+public class MetricRegistry extends PrometheusRegistry
 {
-	public static final PrometheusRegistry REGISTRY = new PrometheusRegistry();
+	public static final String PREFIX = "tmcexporter_";
 
-	private static final String NAMESPACE = "tmcexporter";
+	// HTTP readers keep the registry for the duration of one scrape.
+	public static volatile MetricRegistry REGISTRY = new MetricRegistry();
 
-	private static String createName(String name)
+	public Gauge gauge(String name, String help, String... labels)
 	{
-		return NAMESPACE + "_" + name;
+		return Gauge.builder().name(PREFIX + name).help(help).labelNames(labels).register(this);
 	}
 
-	public static Counter counter(String name, String help, @Nullable String[] labels)
+	public Counter counter(String name, String help, String... labels)
 	{
-		Counter.Builder builder = Counter.builder().name(createName(name)).help(help);
-		if (labels != null && labels.length > 0)
-		{
-			builder.labelNames(labels);
-		}
-		return builder.register(REGISTRY);
+		return Counter.builder().name(PREFIX + name).help(help).labelNames(labels).register(this);
 	}
 
-	public static Gauge gauge(String name, String help, @Nullable String[] labels)
+	public Histogram histogram(String name, String help, double[] bounds, String... labels)
 	{
-		Gauge.Builder builder = Gauge.builder().name(createName(name)).help(help);
-		if (labels != null && labels.length > 0)
-		{
-			builder.labelNames(labels);
-		}
-		return builder.register(REGISTRY);
-	}
-
-	public static Summary summary(String name, String help, @Nullable String[] labels)
-	{
-		Summary.Builder builder = Summary.builder().name(createName(name)).help(help);
-		if (labels != null && labels.length > 0)
-		{
-			builder.labelNames(labels);
-		}
-		return builder.register(REGISTRY);
-	}
-
-	public static Histogram histogram(String name, String help, Consumer<Histogram.Builder> builderConsumer)
-	{
-		Histogram.Builder builder = Histogram.builder().name(createName(name)).help(help);
-		builderConsumer.accept(builder);
-		return builder.register(REGISTRY);
-	}
-
-	public static Histogram histogram(String name, String help)
-	{
-		return histogram(name, help, builder -> {});
+		return Histogram.builder().name(PREFIX + name).help(help).labelNames(labels)
+				.classicUpperBounds(bounds).classicOnly().register(this);
 	}
 }

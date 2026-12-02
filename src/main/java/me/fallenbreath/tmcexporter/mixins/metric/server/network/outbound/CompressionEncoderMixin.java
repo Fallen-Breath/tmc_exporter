@@ -26,6 +26,7 @@ import me.fallenbreath.tmcexporter.metric.collect.stats.server.NetworkStats;
 import net.minecraft.network.CompressionEncoder;
 import net.minecraft.network.VarInt;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
@@ -34,6 +35,8 @@ import java.util.Optional;
 @Mixin(CompressionEncoder.class)
 public abstract class CompressionEncoderMixin
 {
+	@Shadow private int threshold;
+
 	@ModifyVariable(
 			method = "encode(Lio/netty/channel/ChannelHandlerContext;Lio/netty/buffer/ByteBuf;Lio/netty/buffer/ByteBuf;)V",
 			at = @At(
@@ -45,7 +48,8 @@ public abstract class CompressionEncoderMixin
 	private int network_recordOutboundRawSize(int uncompressedSize, @Local(argsOnly = true) ChannelHandlerContext ctx)
 	{
 		Optional.ofNullable(ctx.channel().attr(NetworkStats.ATTR_PACKET_INFO_OUTBOUND).get()).ifPresent(info -> {
-			int compressHeaderSize = VarInt.getByteSize(uncompressedSize);
+			int declaredLength = uncompressedSize < this.threshold ? 0 : uncompressedSize;
+			int compressHeaderSize = VarInt.getByteSize(declaredLength);
 			info.packetRawSize = compressHeaderSize + uncompressedSize;
 		});
 		return uncompressedSize;

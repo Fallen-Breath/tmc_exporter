@@ -26,7 +26,6 @@ import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import me.fallenbreath.tmcexporter.metric.collect.MetricCollector;
-import me.fallenbreath.tmcexporter.utils.IdentifierUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.BlockEventData;
 import net.minecraft.world.level.block.Block;
@@ -35,7 +34,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.function.Predicate;
 
 @Mixin(ServerLevel.class)
 public abstract class ServerLevelMixin
@@ -54,9 +56,7 @@ public abstract class ServerLevelMixin
 	{
 		if (sizeBeforeAdd.get() + 1 == this.blockEvents.size())
 		{
-			MetricCollector.getDimStats((ServerLevel)(Object)this).ifPresent(ds -> {
-				ds.blockEvent.access(IdentifierUtils.of(block), v -> v.added++);
-			});
+			MetricCollector.current().ifPresent(service -> service.blockEvents.added((ServerLevel)(Object)this, block));
 		}
 	}
 
@@ -69,15 +69,21 @@ public abstract class ServerLevelMixin
 	)
 	private boolean countBlockEventTicked(boolean tickOk, @Local BlockEventData blockEvent)
 	{
-		MetricCollector.getDimStats((ServerLevel)(Object)this).ifPresent(ds -> {
-			ds.blockEvent.access(IdentifierUtils.of(blockEvent.block()), v -> {
-				v.removed++;
-				if (tickOk)
-				{
-					v.ticked++;
-				}
-			});
-		});
+		MetricCollector.current().ifPresent(service -> service.blockEvents.removed((ServerLevel)(Object)this, blockEvent.block(), tickOk));
 		return tickOk;
+	}
+
+	@ModifyArg(method = "clearBlockEvents", at = @At(value = "INVOKE",
+			target = "Lit/unimi/dsi/fastutil/objects/ObjectLinkedOpenHashSet;removeIf(Ljava/util/function/Predicate;)Z", remap = false))
+	private Predicate<BlockEventData> countDiscardedEvents(Predicate<BlockEventData> predicate)
+	{
+		return event -> {
+			boolean discard = predicate.test(event);
+			if (discard)
+			{
+				MetricCollector.current().ifPresent(service -> service.blockEvents.removed((ServerLevel)(Object)this, event.block(), false));
+			}
+			return discard;
+		};
 	}
 }

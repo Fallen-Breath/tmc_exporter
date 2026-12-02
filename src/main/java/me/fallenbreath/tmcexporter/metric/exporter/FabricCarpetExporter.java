@@ -21,34 +21,44 @@
 package me.fallenbreath.tmcexporter.metric.exporter;
 
 import me.fallenbreath.tmcexporter.metric.common.Dimension;
+import me.fallenbreath.tmcexporter.metric.registry.MetricRegistry;
 import me.fallenbreath.tmcexporter.metric.registry.mod.FabricCarpetMetrics;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.ItemStack;
 
 public class FabricCarpetExporter
 {
-	public static void recordHopperCounterAdd(String color, ItemStack stack)
+	private final FabricCarpetMetrics metrics;
+
+	public FabricCarpetExporter(MetricRegistry registry)
 	{
-		FabricCarpetMetrics.HOPPER_COUNTER.labelValues(color).inc(stack.getCount());
+		this.metrics = new FabricCarpetMetrics(registry);
 	}
 
-	public static void recordSpawnRecorderSpawnTicksFullAdd(Dimension dimension, MobCategory mobCategory, long delta)
+	public void recordHopperCounterAdd(String color, ItemStack stack)
 	{
-		FabricCarpetMetrics.SPAWN_TICK_FULL.labelValues(dimension.toString(), mobCategory.getName()).inc(delta);
+		this.metrics.hopper.labelValues(color).inc(stack.getCount());
+		this.metrics.hopperItems.labelValues(color, BuiltInRegistries.ITEM.getKey(stack.getItem()).toString()).inc(stack.getCount());
 	}
 
-	public static void recordSpawnRecorderSpawnTicksFailAdd(Dimension dimension, MobCategory mobCategory, long delta)
+	public void recordSpawnRecorderSpawnTicksFullAdd(Dimension dimension, MobCategory category, long delta)
 	{
-		FabricCarpetMetrics.SPAWN_TICK_FAIL.labelValues(dimension.toString(), mobCategory.getName()).inc(delta);
+		this.metrics.full.labelValues(dimension.toString(), category.getName()).inc(delta);
 	}
 
-	public static void recordSpawnRecorderSpawnTicksSuccAdd(Dimension dimension, MobCategory mobCategory, long delta)
+	public void recordSpawnRecorderSpawnTicksFailAdd(Dimension dimension, MobCategory category, long delta)
 	{
-		FabricCarpetMetrics.SPAWN_TICK_SUCC.labelValues(dimension.toString(), mobCategory.getName()).inc(delta);
+		this.metrics.failed.labelValues(dimension.toString(), category.getName()).inc(delta);
 	}
 
-	public static void recordSpawnRecorderSpawnTicksSpawnsAdd(Dimension dimension, MobCategory mobCategory, long delta)
+	public void recordSpawnRecorderSpawnTicksSuccAdd(Dimension dimension, MobCategory category, long delta)
 	{
-		FabricCarpetMetrics.SPAWN_TICK_SPAWN.labelValues(dimension.toString(), mobCategory.getName()).inc(delta);
+		this.metrics.succeeded.labelValues(dimension.toString(), category.getName()).inc(delta);
+	}
+
+	public void recordSpawnRecorderSpawnTicksSpawnsAdd(Dimension dimension, MobCategory category, long delta)
+	{
+		this.metrics.spawned.labelValues(dimension.toString(), category.getName()).inc(delta);
 	}
 }

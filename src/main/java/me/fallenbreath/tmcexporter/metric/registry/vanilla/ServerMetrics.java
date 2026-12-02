@@ -2,7 +2,7 @@
  * This file is part of the TMC Exporter project, licensed under the
  * GNU Lesser General Public License v3.0
  *
- * Copyright (C) 2025  Fallen_Breath and contributors
+ * Copyright (C) 2026  Fallen_Breath and contributors
  *
  * TMC Exporter is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -20,28 +20,42 @@
 
 package me.fallenbreath.tmcexporter.metric.registry.vanilla;
 
-import io.prometheus.metrics.core.metrics.Counter;
 import io.prometheus.metrics.core.metrics.Gauge;
 import me.fallenbreath.tmcexporter.metric.registry.MetricRegistry;
 
-public class ServerMetrics
+public final class ServerMetrics
 {
-	public static final Gauge SERVER_INFO = MetricRegistry.gauge("server_information", "", new String[]{"world_name"});
-	public static final Gauge SERVER_UPTIME = MetricRegistry.gauge("server_uptime", "", null);
-	public static final Counter SERVER_TICK_COUNT = MetricRegistry.counter("server_tick_count", "", null);
+	private ServerMetrics()
+	{
+	}
 
-	public static final Counter GAME_TICK_COUNT = MetricRegistry.counter("game_tick_count", "", null);
-	public static final Gauge GAME_GAME_TIME = MetricRegistry.gauge("game_game_time", "", null);
-	public static final Gauge GAME_DAY_TIME = MetricRegistry.gauge("game_day_time", "", null);
+	public static Gauge information(MetricRegistry metrics)
+	{
+		return metrics.gauge("server_information", "Server world name.", "world_name");
+	}
 
-	public static final Gauge PLAYER_COUNT = MetricRegistry.gauge("player_count", "", null);
-	public static final Gauge PLAYER_MAX = MetricRegistry.gauge("player_max", "", null);
+	public static Gauge startTime(MetricRegistry metrics)
+	{
+		return metrics.gauge("server_start_time_seconds", "Server start time in Unix seconds.");
+	}
 
-	public static final Gauge JVM_INFO = MetricRegistry.gauge("jvm_information", "", new String[]{"name", "version"});
-	public static final Gauge JVM_MEMORY_FREE = MetricRegistry.gauge("jvm_memory_free", "", null);
-	public static final Gauge JVM_MEMORY_ALLOCATED = MetricRegistry.gauge("jvm_memory_allocated", "", null);
-	public static final Gauge JVM_MEMORY_MAX = MetricRegistry.gauge("jvm_memory_max", "", null);
-	public static final Gauge JVM_MEMORY_NON_HEAP = MetricRegistry.gauge("jvm_memory_non_heap", "", null);
+	public static Gauge playerCount(MetricRegistry batch)
+	{
+		return batch.gauge("player_count", "Online players.");
+	}
 
-	public static final Gauge EXPORTER_INFO = MetricRegistry.gauge("exporter_information", "", new String[]{"name", "version"});
+	public static Gauge playerMax(MetricRegistry batch)
+	{
+		return batch.gauge("player_max", "Player limit.");
+	}
+
+	public static Gauge gameTime(MetricRegistry batch)
+	{
+		return batch.gauge("game_game_time", "Overworld game time in ticks.");
+	}
+
+	public static Gauge dayTime(MetricRegistry batch)
+	{
+		return batch.gauge("game_day_time", "Overworld day time in ticks.");
+	}
 }

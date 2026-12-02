@@ -20,15 +20,55 @@
 
 package me.fallenbreath.tmcexporter.metric.exporter;
 
+import io.prometheus.metrics.core.datapoints.CounterDataPoint;
 import me.fallenbreath.tmcexporter.metric.collect.stats.server.NetworkStats;
+import me.fallenbreath.tmcexporter.metric.registry.MetricRegistry;
 import me.fallenbreath.tmcexporter.metric.registry.vanilla.NetworkMetrics;
+import net.minecraft.network.ConnectionProtocol;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.PacketType;
+
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class NetworkMetricExporter
 {
-	public static void recordPacketInfo(String direction, NetworkStats.PacketInfo info)
+	private static final class Counters
 	{
-		NetworkMetrics.PACKET_COUNT.labelValues(direction, String.valueOf(info.packetId), info.packetName).inc();
-		NetworkMetrics.PACKET_RAW_SIZE.labelValues(direction, String.valueOf(info.packetId), info.packetName).observe(info.packetRawSize + info.headerSize);
-		NetworkMetrics.PACKET_TRANSFER_SIZE.labelValues(direction, String.valueOf(info.packetId), info.packetName).observe(info.packetSize + info.headerSize);
+		private final CounterDataPoint packets;
+		private final CounterDataPoint rawBytes;
+		private final CounterDataPoint transferBytes;
+
+		private Counters(CounterDataPoint packets, CounterDataPoint rawBytes, CounterDataPoint transferBytes)
+		{
+			this.packets = packets;
+			this.rawBytes = rawBytes;
+			this.transferBytes = transferBytes;
+		}
+	}
+
+	private final NetworkMetrics metrics;
+	private final Map<ConnectionProtocol, Map<PacketType<?>, Counters>> protocols = new EnumMap<>(ConnectionProtocol.class);
+
+	public NetworkMetricExporter(MetricRegistry registry)
+	{
+		this.metrics = new NetworkMetrics(registry);
+		for (ConnectionProtocol protocol : ConnectionProtocol.values())
+		{
+			this.protocols.put(protocol, new ConcurrentHashMap<>());
+		}
+	}
+
+	public void record(NetworkStats.PacketInfo info)
+	{
+		Counters counters = this.protocols.get(info.protocol).computeIfAbsent(info.type, type -> {
+			String direction = type.flow() == PacketFlow.SERVERBOUND ? "inbound" : "outbound";
+			String[] labels = {direction, info.protocol.id(), type.id().toString()};
+			return new Counters(this.metrics.packets.labelValues(labels), this.metrics.rawBytes.labelValues(labels), this.metrics.transferBytes.labelValues(labels));
+		});
+		counters.packets.inc();
+		counters.rawBytes.inc(info.packetRawSize + info.headerSize);
+		counters.transferBytes.inc(info.packetSize + info.headerSize);
 	}
 }

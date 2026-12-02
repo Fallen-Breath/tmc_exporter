@@ -39,15 +39,12 @@ public abstract class ServerChunkCacheMixin
 	@Inject(method = "tick", at = @At("HEAD"))
 	private void timeCost_chunkManagingStart(CallbackInfo ci)
 	{
-		MetricCollector.getDimStats(this.level).ifPresent(ds -> ds.phaseCosts.push(GamePhase.CHUNK_MANAGING));
+		MetricCollector.worldPhases(this.level).ifPresent(phases -> phases.push(GamePhase.CHUNK_MANAGING));
 	}
 
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void timeCost_chunkManagingEnd(CallbackInfo ci)
 	{
-		MetricCollector.getDimStats(this.level).ifPresent(ds -> {
-			ds.phaseCosts.pop(GamePhase.CHUNK_MANAGING);
-			ds.phaseCosts.reset();
-		});
+		MetricCollector.worldPhases(this.level).ifPresent(phases -> phases.pop(GamePhase.CHUNK_MANAGING));
 	}
 }

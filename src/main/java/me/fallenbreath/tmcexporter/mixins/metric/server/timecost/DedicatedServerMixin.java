@@ -34,12 +34,12 @@ public abstract class DedicatedServerMixin
 	@Inject(method = "handleConsoleInputs", at = @At("HEAD"))
 	private void timeCost_consoleStart(CallbackInfo ci)
 	{
-		MetricCollector.getServerStats().ifPresent(s -> s.phaseCosts.push(GamePhase.CONSOLE));
+		MetricCollector.serverPhases().ifPresent(phases -> phases.push(GamePhase.CONSOLE));
 	}
 
 	@Inject(method = "handleConsoleInputs", at = @At("TAIL"))
 	private void timeCost_consoleEnd(CallbackInfo ci)
 	{
-		MetricCollector.getServerStats().ifPresent(s -> s.phaseCosts.pop(GamePhase.CONSOLE));
+		MetricCollector.serverPhases().ifPresent(phases -> phases.pop(GamePhase.CONSOLE));
 	}
 }

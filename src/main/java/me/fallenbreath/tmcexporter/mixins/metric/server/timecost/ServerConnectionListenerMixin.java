@@ -34,12 +34,12 @@ public abstract class ServerConnectionListenerMixin
 	@Inject(method = "tick", at = @At("HEAD"))
 	private void timeCost_networkStart(CallbackInfo ci)
 	{
-		MetricCollector.getServerStats().ifPresent(s -> s.phaseCosts.push(GamePhase.NETWORK));
+		MetricCollector.serverPhases().ifPresent(phases -> phases.push(GamePhase.NETWORK));
 	}
 
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void timeCost_networkEnd(CallbackInfo ci)
 	{
-		MetricCollector.getServerStats().ifPresent(s -> s.phaseCosts.pop(GamePhase.NETWORK));
+		MetricCollector.serverPhases().ifPresent(phases -> phases.pop(GamePhase.NETWORK));
 	}
 }

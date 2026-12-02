@@ -24,7 +24,6 @@ import com.llamalad7.mixinextras.sugar.Local;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.util.Attribute;
 import me.fallenbreath.tmcexporter.metric.collect.stats.server.NetworkStats;
-import me.fallenbreath.tmcexporter.utils.NetworkUtils;
 import net.minecraft.network.PacketDecoder;
 import net.minecraft.network.ProtocolInfo;
 import net.minecraft.network.protocol.Packet;
@@ -54,9 +53,9 @@ public abstract class PacketDecoderMixin
 	{
 		Attribute<NetworkStats.PacketInfo> attr = ctx.channel().attr(NetworkStats.ATTR_PACKET_INFO_INBOUND);
 		Optional.ofNullable(attr.get()).ifPresent(info -> {
-			info.packetId = NetworkUtils.getPacketId(this.protocolInfo, packet.type());
-			info.packetName = this.protocolInfo.id().id() + "/" + packet.type().toString();
-			NetworkStats.recordInbound(info);
+			info.protocol = this.protocolInfo.id();
+			info.type = packet.type();
+			NetworkStats.record(info);
 		});
 		attr.set(null);
 	}

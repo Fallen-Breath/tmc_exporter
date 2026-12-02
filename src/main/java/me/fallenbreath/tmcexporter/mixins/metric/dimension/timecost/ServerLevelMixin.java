@@ -41,9 +41,7 @@ public abstract class ServerLevelMixin
 	@Inject(method = "tick", at = @At("HEAD"))
 	private void timeCost_getDimensionStats(CallbackInfo ci)
 	{
-		this.phaseCosts = MetricCollector.getDimStats((ServerLevel)(Object)this).
-				map(ds -> ds.phaseCosts).
-				orElse(null);
+		this.phaseCosts = MetricCollector.worldPhases((ServerLevel)(Object)this).orElse(null);
 	}
 
 	@Inject(method = "tickChunk", at = @At("HEAD"))

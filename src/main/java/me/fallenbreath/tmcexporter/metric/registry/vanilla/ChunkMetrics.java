@@ -2,7 +2,7 @@
  * This file is part of the TMC Exporter project, licensed under the
  * GNU Lesser General Public License v3.0
  *
- * Copyright (C) 2025  Fallen_Breath and contributors
+ * Copyright (C) 2026  Fallen_Breath and contributors
  *
  * TMC Exporter is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -18,17 +18,25 @@
  * along with TMC Exporter.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package me.fallenbreath.tmcexporter.mixins.network;
+package me.fallenbreath.tmcexporter.metric.registry.vanilla;
 
-import io.netty.buffer.ByteBuf;
-import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import net.minecraft.network.codec.IdDispatchCodec;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.gen.Accessor;
+import io.prometheus.metrics.core.metrics.Counter;
+import io.prometheus.metrics.core.metrics.Gauge;
+import me.fallenbreath.tmcexporter.metric.registry.MetricRegistry;
 
-@Mixin(IdDispatchCodec.class)
-public interface IdDispatchCodecAccessor<B extends ByteBuf, V, T>
+public final class ChunkMetrics
 {
-	@Accessor("toId")
-	Object2IntMap<T> getTypeToId$TMCE();
+	public final Counter added;
+	public final Counter removed;
+
+	public ChunkMetrics(MetricRegistry registry)
+	{
+		this.added = registry.counter("dimension_chunk_added", "Chunk holders added.", "dimension");
+		this.removed = registry.counter("dimension_chunk_removed", "Chunk holders removed.", "dimension");
+	}
+
+	public static Gauge count(MetricRegistry batch)
+	{
+		return batch.gauge("dimension_chunk_count", "Chunk holders by ticket level.", "dimension", "status");
+	}
 }

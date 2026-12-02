@@ -2,7 +2,7 @@
  * This file is part of the TMC Exporter project, licensed under the
  * GNU Lesser General Public License v3.0
  *
- * Copyright (C) 2025  Fallen_Breath and contributors
+ * Copyright (C) 2026  Fallen_Breath and contributors
  *
  * TMC Exporter is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -18,19 +18,17 @@
  * along with TMC Exporter.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package me.fallenbreath.tmcexporter.mixins.metric.dimension.blockentity;
+package me.fallenbreath.tmcexporter.mixins.metric.dimension.blockevent;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.chunk.ChunkAccess;
+import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.BlockEventData;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-import java.util.Map;
-
-@Mixin(ChunkAccess.class)
-public interface ChunkAccessAccessor
+@Mixin(ServerLevel.class)
+public interface ServerLevelAccessor
 {
 	@Accessor
-	Map<BlockPos, BlockEntity> getBlockEntities();
+	ObjectLinkedOpenHashSet<BlockEventData> getBlockEvents();
 }

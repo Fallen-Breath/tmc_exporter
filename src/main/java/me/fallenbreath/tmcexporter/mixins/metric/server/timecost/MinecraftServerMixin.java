@@ -40,7 +40,7 @@ public abstract class MinecraftServerMixin
 	private void timeCost_clearPhase(CallbackInfo ci)
 	{
 		// ensure the recorder state is correct, in case something bad happened
-		MetricCollector.getServerStats().ifPresent(s -> s.phaseCosts.reset());
+		MetricCollector.serverPhases().ifPresent(phases -> phases.reset());
 	}
 
 	@Inject(
@@ -56,7 +56,7 @@ public abstract class MinecraftServerMixin
 	)
 	private void timeCost_autoSaveStart(CallbackInfo ci)
 	{
-		MetricCollector.getServerStats().ifPresent(s -> s.phaseCosts.push(GamePhase.AUTO_SAVE));
+		MetricCollector.serverPhases().ifPresent(phases -> phases.push(GamePhase.AUTO_SAVE));
 	}
 
 	@Inject(
@@ -72,7 +72,7 @@ public abstract class MinecraftServerMixin
 	)
 	private void timeCost_autoSaveEnd(CallbackInfo ci)
 	{
-		MetricCollector.getServerStats().ifPresent(s -> s.phaseCosts.pop(GamePhase.AUTO_SAVE));
+		MetricCollector.serverPhases().ifPresent(phases -> phases.pop(GamePhase.AUTO_SAVE));
 	}
 
 	@Inject(
@@ -81,7 +81,7 @@ public abstract class MinecraftServerMixin
 	)
 	private void timeCost_asyncTaskStart(CallbackInfo ci)
 	{
-		MetricCollector.getServerStats().ifPresent(s -> s.phaseCosts.push(GamePhase.ASYNC_TASK));
+		MetricCollector.serverPhases().ifPresent(phases -> phases.push(GamePhase.ASYNC_TASK));
 	}
 
 	@Inject(
@@ -94,6 +94,6 @@ public abstract class MinecraftServerMixin
 	)
 	private void timeCost_asyncTaskEnd(CallbackInfo ci)
 	{
-		MetricCollector.getServerStats().ifPresent(s -> s.phaseCosts.pop(GamePhase.ASYNC_TASK));
+		MetricCollector.serverPhases().ifPresent(phases -> phases.pop(GamePhase.ASYNC_TASK));
 	}
 }

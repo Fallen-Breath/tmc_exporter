@@ -36,7 +36,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ChunkMapMixin
 {
 	@Shadow @Final
-	ServerLevel level;
+	public ServerLevel level;
 
 	@Inject(
 			method = "updateChunkScheduling",
@@ -48,7 +48,7 @@ public abstract class ChunkMapMixin
 	)
 	private void countChunkHolderAdded(CallbackInfoReturnable<ChunkHolder> cir)
 	{
-		MetricCollector.getDimStats(this.level).ifPresent(ds -> ds.chunk.added++);
+		MetricCollector.current().ifPresent(service -> service.chunks.added(this.level));
 	}
 
 	@Inject(
@@ -60,6 +60,6 @@ public abstract class ChunkMapMixin
 	)
 	private void countChunkHolderRemoved(CallbackInfo ci)
 	{
-		MetricCollector.getDimStats(this.level).ifPresent(ds -> ds.chunk.removed++);
+		MetricCollector.current().ifPresent(service -> service.chunks.removed(this.level));
 	}
 }

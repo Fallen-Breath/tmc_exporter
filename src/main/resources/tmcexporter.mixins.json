@@ -6,8 +6,9 @@
   "mixins": [
     "access.ChunkMapAccessor",
     "hook.MinecraftServerMixin",
-    "metric.dimension.blockentity.ChunkAccessAccessor",
+    "metric.dimension.blockentity.LevelChunkMixin",
     "metric.dimension.blockentity.LevelAccessor",
+    "metric.dimension.blockevent.ServerLevelAccessor",
     "metric.dimension.blockevent.ServerLevelMixin",
     "metric.dimension.chunk.ChunkMapMixin",
     "metric.dimension.entity.PersistentEntitySectionManagerAccessor",
@@ -36,7 +37,6 @@
     "metric.server.timecost.MinecraftServerMixin",
     "metric.server.timecost.ServerConnectionListenerMixin",
     "metric.server.timecost.ServerFunctionManagerMixin",
-    "network.IdDispatchCodecAccessor",
     "network.ServerConnectionListenerChannelInitializerAccessor",
     "network.ServerConnectionListenerMixin",
     "utils.BoundTickingBlockEntityAccessor",

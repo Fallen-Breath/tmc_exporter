@@ -60,7 +60,7 @@ public abstract class Varint21LengthFieldPrependerMixin
 			{
 				info.packetRawSize = packetSize;  // fallback
 			}
-			NetworkStats.recordOutbound(info);
+			NetworkStats.record(info);
 		});
 		attr.set(null);
 	}

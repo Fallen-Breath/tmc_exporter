@@ -24,7 +24,7 @@ import carpet.helpers.HopperCounter;
 import com.llamalad7.mixinextras.sugar.Local;
 import me.fallenbreath.conditionalmixin.api.annotation.Condition;
 import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
-import me.fallenbreath.tmcexporter.metric.exporter.FabricCarpetExporter;
+import me.fallenbreath.tmcexporter.metric.collect.MetricCollector;
 import me.fallenbreath.tmcexporter.utils.ModIds;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Final;
@@ -45,6 +45,6 @@ public abstract class HopperCounterMixin
 	@Inject(method = "add", at = @At("HEAD"))
 	private void recordHopperCounterAdd(CallbackInfo ci, @Local(argsOnly = true) ItemStack itemStack)
 	{
-		FabricCarpetExporter.recordHopperCounterAdd(this.coloredName, itemStack);
+		MetricCollector.current().ifPresent(service -> service.carpet.recordHopperCounterAdd(this.coloredName, itemStack));
 	}
 }

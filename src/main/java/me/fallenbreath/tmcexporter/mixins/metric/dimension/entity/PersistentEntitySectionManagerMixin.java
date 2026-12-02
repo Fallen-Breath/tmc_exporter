@@ -22,7 +22,6 @@ package me.fallenbreath.tmcexporter.mixins.metric.dimension.entity;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import me.fallenbreath.tmcexporter.metric.collect.MetricCollector;
-import me.fallenbreath.tmcexporter.utils.IdentifierUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -51,9 +50,7 @@ public abstract class PersistentEntitySectionManagerMixin<T extends EntityAccess
 			Level world = entity.getCommandSenderWorld();
 			if (world instanceof ServerLevel)
 			{
-				MetricCollector.getDimStats(world).ifPresent(ds -> {
-					ds.entity.access(IdentifierUtils.of(entity.getType()), v -> v.added++);
-				});
+				MetricCollector.current().ifPresent(service -> service.entities.added(world, entity));
 			}
 		}
 	}

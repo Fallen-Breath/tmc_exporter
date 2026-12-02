@@ -30,23 +30,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(MinecraftServer.class)
 public abstract class MinecraftServerMixin
 {
-	@Inject(
-			method = "runServer",
-			at = @At(
-					value = "INVOKE",
-					target = "Lnet/minecraft/server/MinecraftServer;buildServerStatus()Lnet/minecraft/network/protocol/status/ServerStatus;",
-					ordinal = 0
-			)
-	)
-	private void serverInitDoneHook(CallbackInfo ci)
+	@Inject(method = "runServer", at = @At("HEAD"))
+	private void serverStartHook(CallbackInfo ci)
 	{
-		TmcExporterHooks.onServerInitDone((MinecraftServer)(Object)this);
+		TmcExporterHooks.onServerStart((MinecraftServer)(Object)this);
+	}
+
+	@Inject(method = "stopServer", at = @At("RETURN"))
+	private void serverStopHook(CallbackInfo ci)
+	{
+		TmcExporterHooks.onServerStop();
 	}
 
 	@Inject(method = "tickServer", at = @At("HEAD"))
 	private void serverTickStartHook(CallbackInfo ci)
 	{
-		TmcExporterHooks.onServerTickStart((MinecraftServer) (Object) this);
+		TmcExporterHooks.onServerTickStart();
 	}
 
 	@Inject(
@@ -58,6 +57,6 @@ public abstract class MinecraftServerMixin
 	)
 	private void serverTickEndHook(CallbackInfo ci)
 	{
-		TmcExporterHooks.onServerTickEnd((MinecraftServer) (Object) this);
+		TmcExporterHooks.onServerTickEnd();
 	}
 }

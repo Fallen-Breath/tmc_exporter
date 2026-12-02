@@ -25,7 +25,7 @@ import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
 import me.fallenbreath.conditionalmixin.api.annotation.Condition;
 import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
 import me.fallenbreath.tmcexporter.metric.common.Dimension;
-import me.fallenbreath.tmcexporter.metric.exporter.FabricCarpetExporter;
+import me.fallenbreath.tmcexporter.metric.collect.MetricCollector;
 import me.fallenbreath.tmcexporter.utils.ModIds;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.MobCategory;
@@ -50,7 +50,7 @@ public abstract class SpawnReporterMixin
 	@Unique
 	private static <K> Object2LongOpenHashMap<K> hookObject2LongOpenHashMapAddTo(BiFunction<K, Long, Void> callback)
 	{
-		return new Object2LongOpenHashMap<>()
+		return new Object2LongOpenHashMap<K>()
 		{
 			@Override
 			public long addTo(K key, long incr)
@@ -65,19 +65,19 @@ public abstract class SpawnReporterMixin
 	private static void hackForRecordAdd(CallbackInfo ci)
 	{
 		spawn_ticks_full = hookObject2LongOpenHashMapAddTo((key, incr) -> {
-			FabricCarpetExporter.recordSpawnRecorderSpawnTicksFullAdd(Dimension.of(key.getLeft()), key.getRight(), incr);
+			MetricCollector.current().ifPresent(service -> service.carpet.recordSpawnRecorderSpawnTicksFullAdd(Dimension.of(key.getLeft()), key.getRight(), incr));
 			return null;
 		});
 		spawn_ticks_fail = hookObject2LongOpenHashMapAddTo((key, incr) -> {
-			FabricCarpetExporter.recordSpawnRecorderSpawnTicksFailAdd(Dimension.of(key.getLeft()), key.getRight(), incr);
+			MetricCollector.current().ifPresent(service -> service.carpet.recordSpawnRecorderSpawnTicksFailAdd(Dimension.of(key.getLeft()), key.getRight(), incr));
 			return null;
 		});
 		spawn_ticks_succ = hookObject2LongOpenHashMapAddTo((key, incr) -> {
-			FabricCarpetExporter.recordSpawnRecorderSpawnTicksSuccAdd(Dimension.of(key.getLeft()), key.getRight(), incr);
+			MetricCollector.current().ifPresent(service -> service.carpet.recordSpawnRecorderSpawnTicksSuccAdd(Dimension.of(key.getLeft()), key.getRight(), incr));
 			return null;
 		});
 		spawn_ticks_spawns = hookObject2LongOpenHashMapAddTo((key, incr) -> {
-			FabricCarpetExporter.recordSpawnRecorderSpawnTicksSpawnsAdd(Dimension.of(key.getLeft()), key.getRight(), incr);
+			MetricCollector.current().ifPresent(service -> service.carpet.recordSpawnRecorderSpawnTicksSpawnsAdd(Dimension.of(key.getLeft()), key.getRight(), incr));
 			return null;
 		});
 	}

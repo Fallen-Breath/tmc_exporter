@@ -2,7 +2,7 @@
  * This file is part of the TMC Exporter project, licensed under the
  * GNU Lesser General Public License v3.0
  *
- * Copyright (C) 2025  Fallen_Breath and contributors
+ * Copyright (C) 2026  Fallen_Breath and contributors
  *
  * TMC Exporter is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -23,12 +23,22 @@ package me.fallenbreath.tmcexporter.metric.registry.mod;
 import io.prometheus.metrics.core.metrics.Counter;
 import me.fallenbreath.tmcexporter.metric.registry.MetricRegistry;
 
-public class FabricCarpetMetrics
+public final class FabricCarpetMetrics
 {
-	public static final Counter HOPPER_COUNTER = MetricRegistry.counter("carpet_hopper_counter", "", new String[]{"color"});
+	public final Counter hopper;
+	public final Counter hopperItems;
+	public final Counter full;
+	public final Counter failed;
+	public final Counter succeeded;
+	public final Counter spawned;
 
-	public static final Counter SPAWN_TICK_FULL = MetricRegistry.counter("carpet_spawn_tick_full", "", new String[]{"dimension", "category"});
-	public static final Counter SPAWN_TICK_FAIL = MetricRegistry.counter("carpet_spawn_tick_fail", "", new String[]{"dimension", "category"});
-	public static final Counter SPAWN_TICK_SUCC = MetricRegistry.counter("carpet_spawn_tick_succ", "", new String[]{"dimension", "category"});
-	public static final Counter SPAWN_TICK_SPAWN = MetricRegistry.counter("carpet_spawn_tick_spawn", "", new String[]{"dimension", "category"});
+	public FabricCarpetMetrics(MetricRegistry registry)
+	{
+		this.hopper = registry.counter("carpet_hopper_counter", "Items counted by Carpet.", "color");
+		this.hopperItems = registry.counter("carpet_hopper_items", "Items counted by color and item.", "color", "id");
+		this.full = registry.counter("carpet_spawn_tick_full", "Carpet mobcap-full rounds.", "dimension", "category");
+		this.failed = registry.counter("carpet_spawn_tick_fail", "Failed Carpet spawning rounds.", "dimension", "category");
+		this.succeeded = registry.counter("carpet_spawn_tick_succ", "Successful Carpet spawning rounds.", "dimension", "category");
+		this.spawned = registry.counter("carpet_spawn_tick_spawn", "Mobs reported spawned by Carpet.", "dimension", "category");
+	}
 }

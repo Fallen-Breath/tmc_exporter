@@ -1,0 +1,95 @@
+/*
+ * This file is part of the TMC Exporter project, licensed under the
+ * GNU Lesser General Public License v3.0
+ *
+ * Copyright (C) 2026  Fallen_Breath and contributors
+ *
+ * TMC Exporter is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * TMC Exporter is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with TMC Exporter.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package me.fallenbreath.tmcexporter.metric.collect;
+
+import io.prometheus.metrics.core.metrics.Gauge;
+import me.fallenbreath.tmcexporter.metric.registry.MetricRegistry;
+import me.fallenbreath.tmcexporter.metric.registry.vanilla.BlockEntityMetrics;
+import me.fallenbreath.tmcexporter.mixins.access.ChunkMapAccessor;
+import me.fallenbreath.tmcexporter.mixins.metric.dimension.blockentity.LevelAccessor;
+import me.fallenbreath.tmcexporter.utils.BlockEntityUtils;
+import me.fallenbreath.tmcexporter.utils.IdentifierUtils;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ChunkHolder;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.TickingBlockEntity;
+import net.minecraft.world.level.chunk.LevelChunk;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public class BlockEntityCollector
+{
+	private final BlockEntityMetrics metrics;
+
+	public BlockEntityCollector(MetricRegistry registry)
+	{
+		this.metrics = new BlockEntityMetrics(registry);
+	}
+
+	public void added(Level level, BlockEntity entity)
+	{
+		this.metrics.added.labelValues(level.dimension().location().toString(), IdentifierUtils.of(entity.getType()).toString()).inc();
+	}
+
+	public void removed(Level level, BlockEntity entity)
+	{
+		this.metrics.removed.labelValues(level.dimension().location().toString(), IdentifierUtils.of(entity.getType()).toString()).inc();
+	}
+
+	public void sample(MinecraftServer server, MetricRegistry batch)
+	{
+		Gauge loaded = BlockEntityMetrics.loaded(batch);
+		Gauge registered = BlockEntityMetrics.registeredTickers(batch);
+		for (ServerLevel level : server.getAllLevels())
+		{
+			Map<BlockEntityType<?>, int[]> totals = new HashMap<>();
+			for (ChunkHolder holder : ((ChunkMapAccessor)level.getChunkSource().chunkMap).getUpdatingChunkMap().values())
+			{
+				LevelChunk chunk = holder.getFullChunkFuture().getNow(ChunkHolder.UNLOADED_LEVEL_CHUNK).orElse(null);
+				if (chunk != null)
+				{
+					for (BlockEntity entity : chunk.getBlockEntities().values())
+					{
+						totals.computeIfAbsent(entity.getType(), type -> new int[2])[0]++;
+					}
+				}
+			}
+			for (TickingBlockEntity ticker : ((LevelAccessor)level).getBlockEntityTickers())
+			{
+				BlockEntity entity = BlockEntityUtils.getBlockEntityFromTicker(ticker);
+				if (entity != null && !ticker.isRemoved())
+				{
+					totals.computeIfAbsent(entity.getType(), type -> new int[2])[1]++;
+				}
+			}
+			String dimension = level.dimension().location().toString();
+			totals.forEach((type, counts) -> {
+				String id = IdentifierUtils.of(type).toString();
+				loaded.labelValues(dimension, id).set(counts[0]);
+				registered.labelValues(dimension, id).set(counts[1]);
+			});
+		}
+	}
+}

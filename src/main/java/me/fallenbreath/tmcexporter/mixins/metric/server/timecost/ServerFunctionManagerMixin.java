@@ -34,12 +34,12 @@ public abstract class ServerFunctionManagerMixin
 	@Inject(method = "tick", at = @At("HEAD"))
 	private void timeCost_commandFunctionStart(CallbackInfo ci)
 	{
-		MetricCollector.getServerStats().ifPresent(s -> s.phaseCosts.push(GamePhase.COMMAND_FUNCTION));
+		MetricCollector.serverPhases().ifPresent(phases -> phases.push(GamePhase.COMMAND_FUNCTION));
 	}
 
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void timeCost_commandFunctionEnd(CallbackInfo ci)
 	{
-		MetricCollector.getServerStats().ifPresent(s -> s.phaseCosts.pop(GamePhase.COMMAND_FUNCTION));
+		MetricCollector.serverPhases().ifPresent(phases -> phases.pop(GamePhase.COMMAND_FUNCTION));
 	}
 }

@@ -21,27 +21,21 @@
 package me.fallenbreath.tmcexporter.metric.collect.stats.server;
 
 import io.netty.util.AttributeKey;
-import me.fallenbreath.tmcexporter.metric.exporter.NetworkMetricExporter;
-import me.fallenbreath.tmcexporter.metric.registry.vanilla.NetworkMetrics;
+import me.fallenbreath.tmcexporter.metric.collect.MetricCollector;
+import net.minecraft.network.ConnectionProtocol;
+import net.minecraft.network.protocol.PacketType;
 
 /**
  * Notes: Concurrent access in network threads
- * <p>
- * See {@link NetworkMetrics}
  */
 public class NetworkStats
 {
 	public static final AttributeKey<PacketInfo> ATTR_PACKET_INFO_INBOUND = AttributeKey.valueOf("me.fallenbreath.tmcexporter/packet_info_inbound");
 	public static final AttributeKey<PacketInfo> ATTR_PACKET_INFO_OUTBOUND = AttributeKey.valueOf("me.fallenbreath.tmcexporter/packet_info_outbound");
 
-	public static void recordInbound(PacketInfo info)
+	public static void record(PacketInfo info)
 	{
-		NetworkMetricExporter.recordPacketInfo("inbound", info);
-	}
-
-	public static void recordOutbound(PacketInfo info)
-	{
-		NetworkMetricExporter.recordPacketInfo("outbound", info);
+		MetricCollector.current().ifPresent(service -> service.network.record(info));
 	}
 
 	public static class PacketInfo
@@ -49,7 +43,7 @@ public class NetworkStats
 		public int headerSize = 0;  // len(varint(packetBuf))
 		public int packetSize = 0;  // len(packetBuf)
 		public int packetRawSize = -1;  // len(packetBufUncompressed)
-		public int packetId;
-		public String packetName;
+		public ConnectionProtocol protocol;
+		public PacketType<?> type;
 	}
 }

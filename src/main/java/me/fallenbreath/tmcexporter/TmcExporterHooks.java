@@ -25,22 +25,23 @@ import net.minecraft.server.MinecraftServer;
 
 public class TmcExporterHooks
 {
-	public static void onInitialize()
+	public static void onServerStart(MinecraftServer server)
 	{
+		MetricCollector.start(server);
 	}
 
-	public static void onServerInitDone(MinecraftServer server)
+	public static void onServerStop()
 	{
-		MetricCollector.getInstance().init(server);
+		MetricCollector.stop();
 	}
 
-	public static void onServerTickStart(MinecraftServer server)
+	public static void onServerTickStart()
 	{
-		MetricCollector.getInstance().tickStart();
+		MetricCollector.current().ifPresent(MetricCollector::tickStart);
 	}
 
-	public static void onServerTickEnd(MinecraftServer server)
+	public static void onServerTickEnd()
 	{
-		MetricCollector.getInstance().tickEnd();
+		MetricCollector.current().ifPresent(MetricCollector::tickEnd);
 	}
 }

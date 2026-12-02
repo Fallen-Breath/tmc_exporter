@@ -25,7 +25,6 @@ import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import me.fallenbreath.tmcexporter.metric.collect.MetricCollector;
 import me.fallenbreath.tmcexporter.metric.collect.fake.ServerLevelAssociated;
-import me.fallenbreath.tmcexporter.metric.common.TileTickKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.ticks.LevelChunkTicks;
 import net.minecraft.world.ticks.LevelTicks;
@@ -64,13 +63,7 @@ public abstract class LevelTicksMixin<T> implements ServerLevelAssociated
 	)
 	private ScheduledTick<T> countTileTickTicked(ScheduledTick<T> t)
 	{
-		MetricCollector.getDimStats(this.serverLevel$TMCE).ifPresent(ds -> {
-			TileTickKey key = TileTickKey.ofTileTickObject(t.type());
-			if (key != null)
-			{
-				ds.tileTick.access(key, v -> v.ticked++);
-			}
-		});
+		MetricCollector.current().ifPresent(service -> service.scheduledTicks.record(this.serverLevel$TMCE, t.type(), true));
 		return t;
 	}
 
@@ -105,22 +98,9 @@ public abstract class LevelTicksMixin<T> implements ServerLevelAssociated
 			@Share("tickCountBeforeSchedule") LocalIntRef tickCountBeforeSchedule
 	)
 	{
-		MetricCollector.getDimStats(this.serverLevel$TMCE).ifPresent(ds -> {
-			TileTickKey key = TileTickKey.ofTileTickObject(t.type());
-			if (key != null)
-			{
-				ds.tileTick.access(key, v -> {
-					boolean success = chunkTicks.count() > tickCountBeforeSchedule.get();
-					if (success)
-					{
-						v.schedule_succeeded++;
-					}
-					else
-					{
-						v.schedule_failed++;
-					}
-				});
-			}
-		});
+		if (chunkTicks.count() > tickCountBeforeSchedule.get())
+		{
+			MetricCollector.current().ifPresent(service -> service.scheduledTicks.record(this.serverLevel$TMCE, t.type(), false));
+		}
 	}
 }

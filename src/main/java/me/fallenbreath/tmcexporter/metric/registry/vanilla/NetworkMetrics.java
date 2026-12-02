@@ -2,7 +2,7 @@
  * This file is part of the TMC Exporter project, licensed under the
  * GNU Lesser General Public License v3.0
  *
- * Copyright (C) 2025  Fallen_Breath and contributors
+ * Copyright (C) 2026  Fallen_Breath and contributors
  *
  * TMC Exporter is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -21,18 +21,19 @@
 package me.fallenbreath.tmcexporter.metric.registry.vanilla;
 
 import io.prometheus.metrics.core.metrics.Counter;
-import io.prometheus.metrics.core.metrics.Summary;
 import me.fallenbreath.tmcexporter.metric.registry.MetricRegistry;
 
-public class NetworkMetrics
+public final class NetworkMetrics
 {
-	public static final Counter PACKET_COUNT = MetricRegistry.counter("packet_count", "", new String[]{"direction", "id", "name"});
-	public static final Summary PACKET_RAW_SIZE = MetricRegistry.summary(
-			"packet_raw_size", "",
-			new String[]{"direction", "id", "name"}
-	);
-	public static final Summary PACKET_TRANSFER_SIZE = MetricRegistry.summary(
-			"packet_transfer_size", "",
-			new String[]{"direction", "id", "name"}
-	);
+	public final Counter packets;
+	public final Counter rawBytes;
+	public final Counter transferBytes;
+
+	public NetworkMetrics(MetricRegistry registry)
+	{
+		String[] labels = {"direction", "protocol", "name"};
+		this.packets = registry.counter("packet_count", "Minecraft packets.", labels);
+		this.rawBytes = registry.counter("packet_raw_bytes", "Uncompressed packet bytes including framing.", labels);
+		this.transferBytes = registry.counter("packet_transfer_bytes", "Transferred packet bytes including framing.", labels);
+	}
 }

@@ -23,7 +23,6 @@ package me.fallenbreath.tmcexporter.mixins.metric.server.network.outbound;
 import com.llamalad7.mixinextras.sugar.Local;
 import io.netty.channel.ChannelHandlerContext;
 import me.fallenbreath.tmcexporter.metric.collect.stats.server.NetworkStats;
-import me.fallenbreath.tmcexporter.utils.NetworkUtils;
 import net.minecraft.network.PacketEncoder;
 import net.minecraft.network.ProtocolInfo;
 import net.minecraft.network.protocol.Packet;
@@ -51,8 +50,8 @@ public abstract class PacketEncoderMixin
 	private void network_recordOutboundTrafficId(CallbackInfo ci, @Local(argsOnly = true) ChannelHandlerContext ctx, @Local(argsOnly = true) Packet<?> packet)
 	{
 		NetworkStats.PacketInfo info = new NetworkStats.PacketInfo();
-		info.packetId = NetworkUtils.getPacketId(this.protocolInfo, packet.type());
-		info.packetName = this.protocolInfo.id().id() + "/" + packet.type().toString();
+		info.protocol = this.protocolInfo.id();
+		info.type = packet.type();
 		ctx.channel().attr(NetworkStats.ATTR_PACKET_INFO_OUTBOUND).set(info);
 	}
 }

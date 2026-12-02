@@ -51,7 +51,7 @@ public abstract class NaturalSpawnerMixin
 	//$$ private static Level timeCost_spawningStart(Level world)
 	//#endif
 	{
-		MetricCollector.getDimStats(world).ifPresent(ds -> ds.phaseCosts.push(GamePhase.SPAWNING));
+		MetricCollector.worldPhases(world).ifPresent(phases -> phases.push(GamePhase.SPAWNING));
 		return world;
 	}
 
@@ -70,7 +70,7 @@ public abstract class NaturalSpawnerMixin
 	//$$ private static Level timeCost_spawningEnd(Level world)
 	//#endif
 	{
-		MetricCollector.getDimStats(world).ifPresent(ds -> ds.phaseCosts.pop(GamePhase.SPAWNING));
+		MetricCollector.worldPhases(world).ifPresent(phases -> phases.pop(GamePhase.SPAWNING));
 		return world;
 	}
 }
