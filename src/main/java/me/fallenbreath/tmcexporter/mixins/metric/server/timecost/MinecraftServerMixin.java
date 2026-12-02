@@ -76,8 +76,22 @@ public abstract class MinecraftServerMixin
 	}
 
 	@Inject(
+			//#if MC >= 1.21.9
+			//$$ method = {"runServer", "waitUntilNextTick"},
+			//$$ at = {
+			//$$ 		@At(
+			//$$ 				value = "INVOKE",
+			//$$ 				target = "Lnet/minecraft/network/PacketProcessor;processQueuedPackets()V"
+			//$$ 		),
+			//$$ 		@At(
+			//$$ 				value = "INVOKE",
+			//$$ 				target = "Lnet/minecraft/server/MinecraftServer;runAllTasks()V"
+			//$$ 		)
+			//$$ }
+			//#else
 			method = "waitUntilNextTick",
 			at = @At("HEAD")
+			//#endif
 	)
 	private void timeCost_asyncTaskStart(CallbackInfo ci)
 	{
@@ -85,12 +99,28 @@ public abstract class MinecraftServerMixin
 	}
 
 	@Inject(
+			//#if MC >= 1.21.9
+			//$$ method = {"runServer", "waitUntilNextTick"},
+			//$$ at = {
+			//$$ 		@At(
+			//$$ 				value = "INVOKE",
+			//$$ 				target = "Lnet/minecraft/network/PacketProcessor;processQueuedPackets()V",
+			//$$ 				shift = At.Shift.AFTER
+			//$$ 		),
+			//$$ 		@At(
+			//$$ 				value = "INVOKE",
+			//$$ 				target = "Lnet/minecraft/server/MinecraftServer;runAllTasks()V",
+			//$$ 				shift = At.Shift.AFTER
+			//$$ 		)
+			//$$ }
+			//#else
 			method = "waitUntilNextTick",
 			at = @At(
 					value = "INVOKE",
 					target = "Lnet/minecraft/server/MinecraftServer;runAllTasks()V",
 					shift = At.Shift.AFTER
 			)
+			//#endif
 	)
 	private void timeCost_asyncTaskEnd(CallbackInfo ci)
 	{

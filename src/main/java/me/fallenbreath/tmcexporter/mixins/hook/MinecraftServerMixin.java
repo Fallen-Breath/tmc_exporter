@@ -46,7 +46,19 @@ public abstract class MinecraftServerMixin
 		TmcExporterHooks.onServerStop();
 	}
 
+	//#if MC >= 1.21.9
+	//$$ @Inject(
+	//$$ 		method = "runServer",
+	//$$ 		at = @At(
+	//$$ 				value = "INVOKE",
+	//$$ 				target = "Lcom/mojang/jtracy/DiscontinuousFrame;start()V",
+	//$$ 				shift = At.Shift.AFTER,
+	//$$ 				remap = false
+	//$$ 		)
+	//$$ )
+	//#else
 	@Inject(method = "tickServer", at = @At("HEAD"))
+	//#endif
 	private void serverTickStartHook(CallbackInfo ci)
 	{
 		TmcExporterHooks.onServerTickStart();
