@@ -19,7 +19,10 @@ repositories {
 	}
 	maven {
 		url = 'https://maven.fallenbreath.me/jitpack'
-		content { includeModule('com.github.Fallen-Breath', 'lazydfu') }
+		content {
+			includeModule('com.github.Fallen-Breath', 'lazydfu')
+			includeModule('com.github.gnembon', 'fabric-carpet')
+		}
 	}
 	maven {
 		url = 'https://masa.dy.fi/maven'
@@ -91,8 +94,11 @@ dependencies {
 	}
 
 	// tmc mods
-    def carpetGroup = project.fabric_carpet_version ==~ /[0-9a-fA-F]+/ ? 'com.github.Fallen-Breath' : 'carpet'
-    autoImplementation "${carpetGroup}:fabric-carpet:${project.fabric_carpet_version}"
+	def carpetDependency = project.fabric_carpet_version
+	if (!carpetDependency.contains(':')) {
+		carpetDependency = "carpet:fabric-carpet:${carpetDependency}"
+	}
+	autoImplementation carpetDependency
     autoImplementation("carpettisaddition:carpet-tis-addition:${project.carpet_tis_addition_version}") {
 		exclude module: 'fabric-carpet'
 	}
