@@ -76,6 +76,17 @@ public abstract class ServerLevelMixin
 		}
 	}
 
+	//#if MC < 1.16
+	//$$ @Inject(method = "tick", at = @At(value = "CONSTANT", args = "stringValue=chunkSource"))
+	//$$ private void timeCost_chunkManagingStart(CallbackInfo ci)
+	//$$ {
+	//$$ 	if (this.phaseCosts != null)
+	//$$ 	{
+	//$$ 		this.phaseCosts.push(GamePhase.CHUNK_MANAGING);
+	//$$ 	}
+	//$$ }
+	//#endif
+
 	@Inject(method = "tick", at = @At(value = "CONSTANT", args = "stringValue=tickPending"))
 	private void timeCost_tileTickStart(CallbackInfo ci)
 	{
