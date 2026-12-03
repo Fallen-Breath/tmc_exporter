@@ -24,7 +24,7 @@ import io.prometheus.metrics.core.metrics.Gauge;
 import io.prometheus.metrics.core.metrics.Histogram;
 import io.prometheus.metrics.model.registry.MultiCollector;
 import io.prometheus.metrics.model.snapshots.MetricSnapshots;
-import me.fallenbreath.tmcexporter.config.SamplingConfig;
+import me.fallenbreath.tmcexporter.config.TmcExporterConfig;
 import me.fallenbreath.tmcexporter.metric.common.Dimension;
 import me.fallenbreath.tmcexporter.metric.common.GamePhase;
 import me.fallenbreath.tmcexporter.metric.exporter.FabricCarpetExporter;
@@ -38,6 +38,7 @@ import net.minecraft.world.level.Level;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 
 public class MetricCollector
 {
@@ -45,7 +46,7 @@ public class MetricCollector
 	private final MinecraftServer server;
 	private final MetricRegistry metrics = new MetricRegistry();
 	private final SamplingTask[] tasks;
-	private final SamplingConfig interval;
+	private final long samplingIntervalNanos;
 	private Long lastSampleStart;
 	private volatile MetricSnapshots latestSample = MetricSnapshots.builder().build();
 	public final ChunkCollector chunks;
@@ -62,10 +63,10 @@ public class MetricCollector
 	private long tickStartNs;
 	private boolean ticking;
 
-	private MetricCollector(MinecraftServer server, SamplingConfig config)
+	private MetricCollector(MinecraftServer server, int samplingIntervalSeconds)
 	{
 		this.server = server;
-		this.interval = config;
+		this.samplingIntervalNanos = TimeUnit.SECONDS.toNanos(samplingIntervalSeconds);
 		this.chunks = new ChunkCollector(this.metrics);
 		this.entities = new EntityCollector(this.metrics);
 		this.blockEntities = new BlockEntityCollector(this.metrics);
@@ -90,8 +91,8 @@ public class MetricCollector
 
 	private void sampleIfDue()
 	{
-		long clock = this.interval.gameTicks ? this.tickMetrics.gameTicks.getLongValue() : System.nanoTime();
-		if (this.lastSampleStart != null && clock - this.lastSampleStart < this.interval.length)
+		long clock = System.nanoTime();
+		if (this.lastSampleStart != null && clock - this.lastSampleStart < this.samplingIntervalNanos)
 		{
 			return;
 		}
@@ -108,13 +109,22 @@ public class MetricCollector
 
 	public static void start(MinecraftServer server)
 	{
-		MetricCollector service = new MetricCollector(server, SamplingConfig.load());
+		if (!TmcExporterConfig.isEnabled())
+		{
+			return;
+		}
+		MetricCollector service = new MetricCollector(server, TmcExporterConfig.getInstance().samplingIntervalSeconds);
+		FabricCarpetExporter.installSpawnTracking();
 		instance = service;
 		MetricRegistry.REGISTRY = service.metrics;
 	}
 
 	public static void stop()
 	{
+		if (instance == null)
+		{
+			return;
+		}
 		instance = null;
 		MetricRegistry.REGISTRY = new MetricRegistry();
 	}

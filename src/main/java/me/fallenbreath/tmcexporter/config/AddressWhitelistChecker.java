@@ -20,9 +20,7 @@
 
 package me.fallenbreath.tmcexporter.config;
 
-import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Sets;
-import me.fallenbreath.tmcexporter.TmcExporterMod;
 
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
@@ -38,60 +36,47 @@ import java.util.function.Predicate;
  */
 public class AddressWhitelistChecker implements Predicate<SocketAddress>
 {
-	@VisibleForTesting
-	public static boolean IS_UNITTEST = false;
-
 	private final boolean alwaysTrust;
 	private final Set<InetAddress> trustedHosts = Sets.newHashSet();
 	private final Set<SubnetInfo> trustedNetworks = Sets.newHashSet();
 
 	public AddressWhitelistChecker(String[] trustedHosts)
 	{
-		this.alwaysTrust = trustedHosts != null && Arrays.asList(trustedHosts).contains("*");
-		if (alwaysTrust || trustedHosts == null)
+		if (trustedHosts == null)
 		{
-			return;
+			throw new IllegalArgumentException("ipWhitelist must be an array");
 		}
 
-		for (String host : trustedHosts)
+		boolean alwaysTrust = false;
+		for (int i = 0; i < trustedHosts.length; i++)
 		{
-			if (host == null || host.trim().isEmpty())
+			String host = trustedHosts[i];
+			try
 			{
-				continue;
+				if (host == null || host.trim().isEmpty())
+				{
+					throw new IllegalArgumentException("Expected a non-empty address or '*'");
+				}
+				String trimmedHost = host.trim();
+				if (host.equals("*"))
+				{
+					alwaysTrust = true;
+				}
+				else if (trimmedHost.contains("/"))
+				{
+					this.trustedNetworks.add(SubnetInfo.fromCIDR(trimmedHost));
+				}
+				else
+				{
+					this.trustedHosts.add(InetAddress.getByName(trimmedHost));
+				}
 			}
-
-			String trimmedHost = host.trim();
-			if (trimmedHost.contains("/"))
+			catch (IllegalArgumentException | UnknownHostException e)
 			{
-				try
-				{
-					SubnetInfo subnet = SubnetInfo.fromCIDR(trimmedHost);
-					this.trustedNetworks.add(subnet);
-				}
-				catch (IllegalArgumentException e)
-				{
-					if (!IS_UNITTEST)
-					{
-						TmcExporterMod.LOGGER.warn("Invalid subnet: {}", trimmedHost);
-					}
-				}
-			}
-			else
-			{
-				try
-				{
-					InetAddress addr = InetAddress.getByName(trimmedHost);
-					this.trustedHosts.add(addr);
-				}
-				catch (UnknownHostException e)
-				{
-					if (!IS_UNITTEST)
-					{
-						TmcExporterMod.LOGGER.warn("Invalid address: {}", trimmedHost);
-					}
-				}
+				throw new IllegalArgumentException("Invalid ipWhitelist[" + i + "] '" + host + "': " + e.getMessage(), e);
 			}
 		}
+		this.alwaysTrust = alwaysTrust;
 	}
 
 	@SuppressWarnings("PatternVariableCanBeUsed")
@@ -138,19 +123,26 @@ public class AddressWhitelistChecker implements Predicate<SocketAddress>
 		private SubnetInfo(InetAddress networkAddress, int maskBits)
 		{
 			this.networkAddress = networkAddress;
-			this.addressLength = networkAddress.getAddress().length;
-			this.mask = createMask(addressLength, maskBits);
+			byte[] networkBytes = networkAddress.getAddress();
+			this.addressLength = networkBytes.length;
+			this.mask = createMask(this.addressLength, maskBits);
+			for (int i = 0; i < this.addressLength; i++)
+			{
+				if ((networkBytes[i] & this.mask[i]) != networkBytes[i])
+				{
+					throw new IllegalArgumentException("CIDR network address has host bits set");
+				}
+			}
 		}
 
-		public static SubnetInfo fromCIDR(String cidr)
+		public static SubnetInfo fromCIDR(String cidr) throws UnknownHostException
 		{
-			String[] parts = cidr.split("/");
-			if (parts.length != 2)
+			String[] parts = cidr.split("/", -1);
+			if (parts.length != 2 || parts[0].isEmpty())
 			{
-				throw new IllegalArgumentException("BAD CIDR format " + cidr);
+				throw new IllegalArgumentException("Expected CIDR address/prefix");
 			}
 
-			String netAddrStr = parts[0];
 			int maskBits;
 			try
 			{
@@ -158,23 +150,14 @@ public class AddressWhitelistChecker implements Predicate<SocketAddress>
 			}
 			catch (NumberFormatException e)
 			{
-				throw new IllegalArgumentException("Bad mask " + parts[1]);
+				throw new IllegalArgumentException("Invalid CIDR prefix length", e);
 			}
 
-			InetAddress netAddr;
-			try
-			{
-				netAddr = InetAddress.getByName(netAddrStr);
-			}
-			catch (UnknownHostException e)
-			{
-				throw new IllegalArgumentException("Invalid address: " + netAddrStr);
-			}
-
+			InetAddress netAddr = InetAddress.getByName(parts[0]);
 			int maxBits = netAddr.getAddress().length * 8;
 			if (maskBits < 0 || maskBits > maxBits)
 			{
-				throw new IllegalArgumentException("Bad mask bits, should be <= " + maxBits);
+				throw new IllegalArgumentException("CIDR prefix length must be between 0 and " + maxBits);
 			}
 
 			return new SubnetInfo(netAddr, maskBits);

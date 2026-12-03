@@ -41,11 +41,13 @@ public class TmcExporterPacketHandler extends ByteToMessageDecoder
 {
 	private final VanillaHandlerRestorer vanillaHandlerRestorer;
 	private final HttpRequestHandler httpRequestHandler;
+	private final byte[] httpPrefix;
 
-	public TmcExporterPacketHandler(VanillaHandlerRestorer vanillaHandlerRestorer)
+	public TmcExporterPacketHandler(VanillaHandlerRestorer vanillaHandlerRestorer, HttpRequestHandler httpRequestHandler, byte[] httpPrefix)
 	{
 		this.vanillaHandlerRestorer = vanillaHandlerRestorer;
-		this.httpRequestHandler = new HttpRequestHandler();
+		this.httpRequestHandler = httpRequestHandler;
+		this.httpPrefix = httpPrefix;
 	}
 
 	private static boolean startsWith(byte[] source, byte[] prefix)
@@ -62,7 +64,7 @@ public class TmcExporterPacketHandler extends ByteToMessageDecoder
 	protected void decode(ChannelHandlerContext ctx, ByteBuf byteBuf, List<Object> list) throws Exception
 	{
 		byteBuf.markReaderIndex();
-		byte[] expectedPrefix = "GET /metrics".getBytes();
+		byte[] expectedPrefix = this.httpPrefix;
 		byte[] actualRead = new byte[Math.min(expectedPrefix.length, byteBuf.readableBytes())];
 		byteBuf.readBytes(actualRead);
 		byteBuf.resetReaderIndex();

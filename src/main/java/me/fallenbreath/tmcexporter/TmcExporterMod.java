@@ -20,6 +20,7 @@
 
 package me.fallenbreath.tmcexporter;
 
+import me.fallenbreath.tmcexporter.config.TmcExporterConfig;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.metadata.ModMetadata;
@@ -51,5 +52,7 @@ public class TmcExporterMod implements ModInitializer
 		ModMetadata metadata = FabricLoader.getInstance().getModContainer(MOD_ID).orElseThrow(RuntimeException::new).getMetadata();
 		MOD_NAME = metadata.getName();
 		MOD_VERSION = metadata.getVersion().getFriendlyString();
+
+		TmcExporterConfig.load();
 	}
 }

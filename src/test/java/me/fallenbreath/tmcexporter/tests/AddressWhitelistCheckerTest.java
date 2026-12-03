@@ -26,13 +26,10 @@ import me.fallenbreath.tmcexporter.config.AddressWhitelistChecker;
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
 
+import static org.junit.Assert.assertThrows;
+
 public class AddressWhitelistCheckerTest extends TestCase
 {
-	static
-	{
-		AddressWhitelistChecker.IS_UNITTEST = true;
-	}
-
 	public void testWildcard()
 	{
 		String[] whitelist = {"*"};
@@ -69,12 +66,13 @@ public class AddressWhitelistCheckerTest extends TestCase
 
 	public void testMixedWhitelist()
 	{
-		String[] whitelist = {"192.168.1.1", "10.0.0.0/8", "2001:db8::1", "2001:db8:1::/48", "example.com"};
+		String[] whitelist = {"192.168.1.1", "10.0.0.0/8", "2001:db8::1", "2001:db8:1::/48", "localhost"};
 		AddressWhitelistChecker checker = new AddressWhitelistChecker(whitelist);
 		assertTrue(checker.test(new InetSocketAddress("192.168.1.1", 80)));
 		assertTrue(checker.test(new InetSocketAddress("2001:db8::1", 80)));
 		assertTrue(checker.test(new InetSocketAddress("10.0.0.1", 80)));
 		assertTrue(checker.test(new InetSocketAddress("2001:db8:1::abcd", 80)));
+		assertTrue(checker.test(new InetSocketAddress("localhost", 80)));
 		assertFalse(checker.test(new InetSocketAddress("192.168.1.2", 80)));
 		assertFalse(checker.test(new InetSocketAddress("11.0.0.1", 80)));
 		assertFalse(checker.test(new InetSocketAddress("2001:db9::1", 80)));
@@ -82,16 +80,19 @@ public class AddressWhitelistCheckerTest extends TestCase
 
 	public void testInvalidEntries()
 	{
-		String[] whitelist = {"invalid_ip", "256.256.256.256", "2001:db8::/129"};
-		AddressWhitelistChecker checker = new AddressWhitelistChecker(whitelist);
-		assertFalse(checker.test(new InetSocketAddress("192.168.1.1", 80)));
-		assertFalse(checker.test(new InetSocketAddress("2001:db8::1", 80)));
+		String[] invalidEntries = {null, " ", "unknown-host.invalid", "256.256.256.256", "192.168.1.0/99", "2001:db8::/129",
+				"/24", "192.168.1.0/24/", "192.168.1.1/24"};
+		for (String entry : invalidEntries)
+		{
+			IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+					() -> new AddressWhitelistChecker(new String[]{"*", entry}));
+			assertTrue(exception.getMessage(), exception.getMessage().contains("ipWhitelist[1]"));
+		}
 	}
 
 	public void testNullWhitelist()
 	{
-		AddressWhitelistChecker checker = new AddressWhitelistChecker(null);
-		assertFalse(checker.test(new InetSocketAddress("192.168.1.1", 80)));
+		assertThrows(IllegalArgumentException.class, () -> new AddressWhitelistChecker(null));
 	}
 
 	public void testEmptyWhitelist()

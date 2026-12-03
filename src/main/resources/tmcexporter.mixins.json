@@ -29,7 +29,7 @@
     "metric.dimension.timecost.ServerChunkCacheMixin",
     "metric.dimension.timecost.ServerLevelMixin",
     "metric.mod.fabriccarpet.HopperCounterMixin",
-    "metric.mod.fabriccarpet.SpawnReporterMixin",
+    "metric.mod.fabriccarpet.SpawnReporterAccessor",
     "metric.server.network.ConnectionMixin",
     "metric.server.network.ServerConnectionListenerMixin",
     "metric.server.network.inbound.CompressionDecoderMixin",

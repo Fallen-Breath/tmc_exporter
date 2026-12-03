@@ -33,20 +33,30 @@ import me.fallenbreath.tmcexporter.metric.registry.MetricRegistry;
 import java.io.IOException;
 import java.net.SocketAddress;
 import java.util.Comparator;
-import java.util.Objects;
 
 public class HttpRequestHandler
 {
+	private final String metricsPath;
+	private final String metricsPathWithSlash;
+	private final AddressWhitelistChecker whitelist;
+
+	public HttpRequestHandler(String metricsPath, AddressWhitelistChecker whitelist)
+	{
+		this.metricsPath = metricsPath;
+		this.metricsPathWithSlash = metricsPath.endsWith("/") ? metricsPath : metricsPath + "/";
+		this.whitelist = whitelist;
+	}
+
 	public FullHttpResponse process(SocketAddress clientAddress, FullHttpRequest request)
 	{
 		TmcExporterMod.LOGGER.debug("Received request: {} {} {}", request.method(), request.uri(), request.headers());
 
-		if (!this.allowForClient(clientAddress))
+		if (!this.whitelist.test(clientAddress))
 		{
 			return new DefaultFullHttpResponse(HttpVersion.HTTP_1_1, HttpResponseStatus.FORBIDDEN);
 		}
 
-		if (!Objects.equals(request.uri(), "/metrics") && !Objects.equals(request.uri(), "/metrics/"))
+		if (!this.metricsPath.equals(request.uri()) && !this.metricsPathWithSlash.equals(request.uri()))
 		{
 			return new DefaultFullHttpResponse(HttpVersion.HTTP_1_1, HttpResponseStatus.NOT_FOUND);
 		}
@@ -57,12 +67,6 @@ public class HttpRequestHandler
 		response.headers().set(HttpHeaderNames.CONTENT_TYPE, PrometheusTextFormatWriter.CONTENT_TYPE);
 
 		return response;
-	}
-
-	private boolean allowForClient(SocketAddress clientAddress)
-	{
-		AddressWhitelistChecker checker = new AddressWhitelistChecker(new String[]{"*"});
-		return checker.test(clientAddress);
 	}
 
 	private ByteBuf createMetrics()

@@ -20,12 +20,25 @@
 
 package me.fallenbreath.tmcexporter.metric.exporter;
 
+import carpet.utils.SpawnReporter;
+import me.fallenbreath.tmcexporter.metric.collect.MetricCollector;
 import me.fallenbreath.tmcexporter.metric.common.Dimension;
 import me.fallenbreath.tmcexporter.metric.registry.MetricRegistry;
 import me.fallenbreath.tmcexporter.metric.registry.mod.FabricCarpetMetrics;
+import me.fallenbreath.tmcexporter.mixins.metric.mod.fabriccarpet.SpawnReporterAccessor;
+import me.fallenbreath.tmcexporter.utils.ModIds;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.ItemStack;
+
+import java.util.function.BiConsumer;
+
+//#if MC >= 1.20.2
+import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
+//#else
+//$$ import java.util.HashMap;
+//#endif
 
 public class FabricCarpetExporter
 {
@@ -35,6 +48,67 @@ public class FabricCarpetExporter
 	{
 		this.metrics = new FabricCarpetMetrics(registry);
 	}
+
+	public static void installSpawnTracking()
+	{
+		if (!FabricLoader.getInstance().isModLoaded(ModIds.carpet))
+		{
+			return;
+		}
+		SpawnReporterAccessor.setSpawnTicksFull(observeIncrements(SpawnReporter.spawn_ticks_full, (key, incr) ->
+				MetricCollector.current().ifPresent(service ->
+						service.carpet.recordSpawnRecorderSpawnTicksFullAdd(Dimension.of(key.getLeft()), key.getRight(), incr)
+				)
+		));
+		SpawnReporterAccessor.setSpawnTicksFail(observeIncrements(SpawnReporter.spawn_ticks_fail, (key, incr) ->
+				MetricCollector.current().ifPresent(service ->
+						service.carpet.recordSpawnRecorderSpawnTicksFailAdd(Dimension.of(key.getLeft()), key.getRight(), incr)
+				)
+		));
+		SpawnReporterAccessor.setSpawnTicksSucc(observeIncrements(SpawnReporter.spawn_ticks_succ, (key, incr) ->
+				MetricCollector.current().ifPresent(service ->
+						service.carpet.recordSpawnRecorderSpawnTicksSuccAdd(Dimension.of(key.getLeft()), key.getRight(), incr)
+				)
+		));
+		SpawnReporterAccessor.setSpawnTicksSpawns(observeIncrements(SpawnReporter.spawn_ticks_spawns, (key, incr) ->
+				MetricCollector.current().ifPresent(service ->
+						service.carpet.recordSpawnRecorderSpawnTicksSpawnsAdd(Dimension.of(key.getLeft()), key.getRight(), incr)
+				)
+		));
+	}
+
+	//#if MC >= 1.20.2
+	private static <K> Object2LongOpenHashMap<K> observeIncrements(Object2LongOpenHashMap<K> counts, BiConsumer<K, Long> callback)
+	{
+		return new Object2LongOpenHashMap<K>(counts)
+		{
+			@Override
+			public long addTo(K key, long incr)
+			{
+				callback.accept(key, incr);
+				return super.addTo(key, incr);
+			}
+		};
+	}
+	//#else
+	//$$ private static <K> HashMap<K, Long> observeIncrements(HashMap<K, Long> counts, BiConsumer<K, Long> callback)
+	//$$ {
+	//$$ 	return new HashMap<K, Long>(counts)
+	//$$ 	{
+	//$$ 		@Override
+	//$$ 		public Long put(K key, Long value)
+	//$$ 		{
+	//$$ 			Long previous = super.put(key, value);
+	//$$ 			// Carpet writes absolute totals and resets them to zero when tracking restarts.
+	//$$ 			if (previous != null && value > previous)
+	//$$ 			{
+	//$$ 				callback.accept(key, value - previous);
+	//$$ 			}
+	//$$ 			return previous;
+	//$$ 		}
+	//$$ 	};
+	//$$ }
+	//#endif
 
 	public void recordHopperCounterAdd(String color, ItemStack stack)
 	{

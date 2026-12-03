@@ -25,17 +25,26 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInitializer;
 import io.netty.handler.timeout.IdleStateEvent;
 import io.netty.handler.timeout.IdleStateHandler;
+import me.fallenbreath.tmcexporter.config.TmcExporterConfig;
+import me.fallenbreath.tmcexporter.http.HttpRequestHandler;
 import me.fallenbreath.tmcexporter.mixins.network.ServerConnectionListenerChannelInitializerAccessor;
 
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeUnit;
 
 public class TmcExporterChannelInitializer extends ChannelInitializer<Channel>
 {
 	private final ServerConnectionListenerChannelInitializerAccessor vanillaInitializer;
+	private final HttpRequestHandler httpRequestHandler;
+	private final byte[] httpPrefix;
 
-	public TmcExporterChannelInitializer(ChannelInitializer<Channel> vanillaInitializer)
+	public TmcExporterChannelInitializer(ChannelInitializer<Channel> vanillaInitializer, TmcExporterConfig config)
 	{
 		this.vanillaInitializer = (ServerConnectionListenerChannelInitializerAccessor)vanillaInitializer;
+		String metricsPath = URI.create(config.metricsPath).toASCIIString();
+		this.httpRequestHandler = new HttpRequestHandler(metricsPath, config.getIpWhitelistChecker());
+		this.httpPrefix = ("GET " + metricsPath).getBytes(StandardCharsets.US_ASCII);
 	}
 
 	@Override
@@ -54,7 +63,7 @@ public class TmcExporterChannelInitializer extends ChannelInitializer<Channel>
 			// vanilla handlers need this to init something
 			ctx.pipeline().fireChannelActive();
 		});
-		TmcExporterPacketHandler packetHandler = new TmcExporterPacketHandler(restorer);
+		TmcExporterPacketHandler packetHandler = new TmcExporterPacketHandler(restorer, this.httpRequestHandler, this.httpPrefix);
 
 		channel.pipeline().addLast("tmcexporter_timeout", new HttpSnifferTimeoutHandler(restorer));
 		channel.pipeline().addLast("tmcexporter_handler", packetHandler);

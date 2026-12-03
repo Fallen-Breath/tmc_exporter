@@ -23,6 +23,7 @@ package me.fallenbreath.tmcexporter.mixins.network;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelInitializer;
+import me.fallenbreath.tmcexporter.config.TmcExporterConfig;
 import me.fallenbreath.tmcexporter.network.TmcExporterChannelInitializer;
 import net.minecraft.server.network.ServerConnectionListener;
 import org.spongepowered.asm.mixin.Mixin;
@@ -43,6 +44,10 @@ public abstract class ServerConnectionListenerMixin
 	)
 	private ChannelHandler tmcexporterHack(ChannelHandler childHandler)
 	{
-		return new TmcExporterChannelInitializer((ChannelInitializer<Channel>)childHandler);
+		if (!TmcExporterConfig.isEnabled())
+		{
+			return childHandler;
+		}
+		return new TmcExporterChannelInitializer((ChannelInitializer<Channel>)childHandler, TmcExporterConfig.getInstance());
 	}
 }
