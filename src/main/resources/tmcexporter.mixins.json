@@ -9,6 +9,7 @@
     "hook.MinecraftServerMixin",
     "metric.dimension.blockentity.LevelChunkMixin",
     "metric.dimension.blockentity.LevelAccessor",
+    "metric.dimension.blockentity.compat.lithium.LevelChunkAccessor",
     "metric.dimension.blockevent.ServerLevelAccessor",
     "metric.dimension.blockevent.ServerLevelMixin",
     "metric.dimension.chunk.ChunkMapMixin",

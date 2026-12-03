@@ -22,13 +22,11 @@ package me.fallenbreath.tmcexporter.mixins.metric.dimension.tiletick;
 
 import net.minecraft.world.ticks.LevelChunkTicks;
 import net.minecraft.world.ticks.SavedTick;
-import net.minecraft.world.ticks.ScheduledTick;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 import java.util.List;
-import java.util.Queue;
 
 /**
  *          mc >  1.17.1: subproject 1.21.4 (main project)  <--------
@@ -38,9 +36,6 @@ import java.util.Queue;
 @Mixin(LevelChunkTicks.class)
 public interface ChunkTileTickListAccessor<T>
 {
-	@Accessor
-	Queue<ScheduledTick<T>> getTickQueue();
-
 	@Accessor
 	@Nullable
 	List<SavedTick<T>> getPendingTicks();

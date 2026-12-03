@@ -39,8 +39,13 @@ import java.util.HashMap;
 import java.util.Map;
 
 //#if MC >= 1.17
+import me.fallenbreath.tmcexporter.mixins.metric.dimension.blockentity.compat.lithium.LevelChunkAccessor;
 import me.fallenbreath.tmcexporter.utils.BlockEntityUtils;
 import net.minecraft.world.level.block.entity.TickingBlockEntity;
+
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.Set;
 //#else
 //$$ import java.util.HashSet;
 //$$ import java.util.Set;
@@ -72,6 +77,25 @@ public class BlockEntityCollector
 		for (ServerLevel level : server.getAllLevels())
 		{
 			Map<BlockEntityType<?>, int[]> totals = new HashMap<>();
+			//#if MC >= 1.17
+			Set<TickingBlockEntity> unboundTickers = Collections.newSetFromMap(new IdentityHashMap<>());
+			for (TickingBlockEntity ticker : ((LevelAccessor)level).getBlockEntityTickers())
+			{
+				if (ticker.isRemoved())
+				{
+					continue;
+				}
+				BlockEntity entity = BlockEntityUtils.getBlockEntityFromTicker(ticker);
+				if (entity != null)
+				{
+					totals.computeIfAbsent(entity.getType(), type -> new int[2])[1]++;
+				}
+				else
+				{
+					unboundTickers.add(ticker);
+				}
+			}
+			//#endif
 			for (ChunkHolder holder : ((ChunkMapAccessor)level.getChunkSource().chunkMap).getUpdatingChunkMap().values())
 			{
 				//#if MC >= 1.20.5
@@ -85,18 +109,24 @@ public class BlockEntityCollector
 					{
 						totals.computeIfAbsent(entity.getType(), type -> new int[2])[0]++;
 					}
+					//#if MC >= 1.17
+					if (!unboundTickers.isEmpty() && chunk instanceof LevelChunkAccessor)
+					{
+						((LevelChunkAccessor)chunk).getTickersInLevel().forEach((pos, ticker) -> {
+							if (unboundTickers.remove(ticker))
+							{
+								BlockEntity entity = chunk.getBlockEntities().get(pos);
+								if (entity != null && !entity.isRemoved())
+								{
+									totals.computeIfAbsent(entity.getType(), type -> new int[2])[1]++;
+								}
+							}
+						});
+					}
+					//#endif
 				}
 			}
-			//#if MC >= 1.17
-			for (TickingBlockEntity ticker : ((LevelAccessor)level).getBlockEntityTickers())
-			{
-				BlockEntity entity = BlockEntityUtils.getBlockEntityFromTicker(ticker);
-				if (entity != null && !ticker.isRemoved())
-				{
-					totals.computeIfAbsent(entity.getType(), type -> new int[2])[1]++;
-				}
-			}
-			//#else
+			//#if MC < 1.17
 			//$$ // Level.tickBlockEntities() clears unloaded entries at its next invocation.
 			//$$ Set<BlockEntity> unloading = new HashSet<>(((LevelAccessor)level).getBlockEntitiesToUnload());
 			//$$ for (BlockEntity entity : level.tickableBlockEntities)

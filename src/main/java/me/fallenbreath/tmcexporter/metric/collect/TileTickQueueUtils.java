@@ -53,7 +53,7 @@ public final class TileTickQueueUtils
 				{
 					pending.forEach(tick -> counts.addTo(tick.type(), 1));
 				}
-				ticks.getTickQueue().forEach(tick -> counts.addTo(tick.type(), 1));
+				container.getAll().forEach(tick -> counts.addTo(tick.type(), 1));
 			}
 		}
 		return counts;
