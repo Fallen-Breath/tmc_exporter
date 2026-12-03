@@ -30,6 +30,8 @@ public interface TileTickScheduler
 {
 	void markNextTickAsRestored$TMCE();
 
+	boolean consumeRestoredTick$TMCE();
+
 	static void markNextTickAsRestored(TickList<?> destination)
 	{
 		if (destination instanceof TileTickScheduler)

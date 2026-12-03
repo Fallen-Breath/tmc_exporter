@@ -26,6 +26,8 @@
     "metric.dimension.tiletick.ServerLevelMixin",
     "metric.dimension.tiletick.TileTickListAccessor",
     "metric.dimension.tiletick.TileTickListMixin",
+    "metric.dimension.tiletick.compat.lithium.LithiumServerTickSchedulerMixin",
+    "metric.dimension.tiletick.compat.lithium.TickEntryAccessor",
     "metric.dimension.timecost.NaturalSpawnerMixin",
     "metric.dimension.timecost.ServerChunkCacheMixin",
     "metric.dimension.timecost.ServerLevelMixin",

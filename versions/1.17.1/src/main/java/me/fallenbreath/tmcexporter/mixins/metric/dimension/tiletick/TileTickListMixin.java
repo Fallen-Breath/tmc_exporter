@@ -56,22 +56,22 @@ public abstract class TileTickListMixin<T> implements TileTickScheduler
 		this.nextTickIsRestored$TMCE = true;
 	}
 
+	@Override
+	public boolean consumeRestoredTick$TMCE()
+	{
+		boolean restored = this.nextTickIsRestored$TMCE;
+		this.nextTickIsRestored$TMCE = false;
+		return restored;
+	}
+
 	@Inject(method = "scheduleTick", at = @At("HEAD"))
 	private void startScheduleTick(CallbackInfo ci, @Share("sizeBefore") LocalIntRef sizeBefore)
 	{
 		// Restoring a pending tick does not count as a new request.
-		sizeBefore.set(this.nextTickIsRestored$TMCE ? -1 : this.tickNextTickSet.size());
-		this.nextTickIsRestored$TMCE = false;
+		sizeBefore.set(this.consumeRestoredTick$TMCE() ? -1 : this.tickNextTickSet.size());
 	}
 
-	@Inject(
-			method = "scheduleTick",
-			at = @At(
-					value = "INVOKE",
-					target = "Lnet/minecraft/world/level/ServerTickList;addTickData(Lnet/minecraft/world/level/TickNextTickData;)V",
-					shift = At.Shift.AFTER
-			)
-	)
+	@Inject(method = "scheduleTick", at = @At("RETURN"))
 	private void endScheduleTick(CallbackInfo ci, @Local(argsOnly = true) T type, @Share("sizeBefore") LocalIntRef sizeBefore)
 	{
 		if (sizeBefore.get() >= 0 && this.tickNextTickSet.size() > sizeBefore.get())

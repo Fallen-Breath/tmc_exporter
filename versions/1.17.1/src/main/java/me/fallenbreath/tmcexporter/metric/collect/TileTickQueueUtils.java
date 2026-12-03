@@ -29,10 +29,13 @@ import me.fallenbreath.tmcexporter.mixins.metric.dimension.tiletick.TileTickList
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkTickList;
+import net.minecraft.world.level.ServerTickList;
 import net.minecraft.world.level.TickList;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.ProtoTickList;
+
+import java.util.function.Consumer;
 
 //#if MC >= 1.16
 import me.fallenbreath.tmcexporter.mixins.metric.dimension.tiletick.ChunkTileTickListAccessor;
@@ -46,6 +49,11 @@ import me.fallenbreath.tmcexporter.mixins.metric.dimension.tiletick.ChunkTileTic
  */
 public final class TileTickQueueUtils
 {
+	public interface LithiumPendingTicks
+	{
+		void forEachPendingTickType$TMCE(Consumer<Object> consumer);
+	}
+
 	private TileTickQueueUtils()
 	{
 	}
@@ -55,7 +63,15 @@ public final class TileTickQueueUtils
 		Object2LongOpenHashMap<Object> counts = new Object2LongOpenHashMap<>();
 		for (TileTickType type : TileTickType.values())
 		{
-			((TileTickListAccessor<?>)type.getLevelTicks(level)).getTickNextTickSet().forEach(tick -> counts.addTo(tick.getType(), 1));
+			ServerTickList<?> scheduler = type.getLevelTicks(level);
+			if (scheduler instanceof LithiumPendingTicks)
+			{
+				((LithiumPendingTicks)scheduler).forEachPendingTickType$TMCE(target -> counts.addTo(target, 1));
+			}
+			else
+			{
+				((TileTickListAccessor<?>)scheduler).getTickNextTickSet().forEach(tick -> counts.addTo(tick.getType(), 1));
+			}
 		}
 		for (LevelChunk chunk : ((ChunksWithLocalTileTicks)level).getChunksWithLocalTileTicks$TMCE())
 		{
