@@ -20,7 +20,9 @@
 
 package me.fallenbreath.tmcexporter;
 
+import me.fallenbreath.httpmux.api.HttpMux;
 import me.fallenbreath.tmcexporter.config.TmcExporterConfig;
+import me.fallenbreath.tmcexporter.http.MetricsHttpHandler;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.metadata.ModMetadata;
@@ -54,5 +56,10 @@ public class TmcExporterMod implements ModInitializer
 		MOD_VERSION = metadata.getVersion().getFriendlyString();
 
 		TmcExporterConfig.load();
+		TmcExporterConfig config = TmcExporterConfig.getInstance();
+		if (config.enabled)
+		{
+			HttpMux.register(MOD_ID, new MetricsHttpHandler(config.metricsPath, config.getIpWhitelistChecker()));
+		}
 	}
 }

@@ -26,50 +26,54 @@ import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.http.*;
 import io.prometheus.metrics.expositionformats.PrometheusTextFormatWriter;
 import io.prometheus.metrics.model.snapshots.MetricSnapshots;
+import me.fallenbreath.httpmux.api.HttpHandler;
 import me.fallenbreath.tmcexporter.TmcExporterMod;
 import me.fallenbreath.tmcexporter.config.AddressWhitelistChecker;
 import me.fallenbreath.tmcexporter.metric.registry.MetricRegistry;
 
 import java.io.IOException;
 import java.net.SocketAddress;
+import java.net.URI;
 import java.util.Comparator;
 
-public class HttpRequestHandler
+public class MetricsHttpHandler implements HttpHandler
 {
 	private final String metricsPath;
 	private final String metricsPathWithSlash;
 	private final AddressWhitelistChecker whitelist;
 
-	public HttpRequestHandler(String metricsPath, AddressWhitelistChecker whitelist)
+	public MetricsHttpHandler(String metricsPath, AddressWhitelistChecker whitelist)
 	{
-		this.metricsPath = metricsPath;
-		this.metricsPathWithSlash = metricsPath.endsWith("/") ? metricsPath : metricsPath + "/";
+		this.metricsPath = URI.create(metricsPath).toASCIIString();
+		this.metricsPathWithSlash = this.metricsPath.endsWith("/") ? this.metricsPath : this.metricsPath + "/";
 		this.whitelist = whitelist;
 	}
 
-	public FullHttpResponse process(SocketAddress clientAddress, FullHttpRequest request)
+	@Override
+	public boolean matches(String method, String requestTarget)
+	{
+		return method.equals("GET") && (this.metricsPath.equals(requestTarget) || this.metricsPathWithSlash.equals(requestTarget));
+	}
+
+	@Override
+	public FullHttpResponse handle(SocketAddress remoteAddress, FullHttpRequest request) throws IOException
 	{
 		TmcExporterMod.LOGGER.debug("Received request: {} {} {}", request.method(), request.uri(), request.headers());
-
-		if (!this.whitelist.test(clientAddress))
+		FullHttpResponse response;
+		if (this.whitelist.test(remoteAddress))
 		{
-			return new DefaultFullHttpResponse(HttpVersion.HTTP_1_1, HttpResponseStatus.FORBIDDEN);
+			response = new DefaultFullHttpResponse(HttpVersion.HTTP_1_1, HttpResponseStatus.OK, this.createMetrics());
+			response.headers().set(HttpHeaderNames.CONTENT_TYPE, PrometheusTextFormatWriter.CONTENT_TYPE);
 		}
-
-		if (!this.metricsPath.equals(request.uri()) && !this.metricsPathWithSlash.equals(request.uri()))
+		else
 		{
-			return new DefaultFullHttpResponse(HttpVersion.HTTP_1_1, HttpResponseStatus.NOT_FOUND);
+			response = new DefaultFullHttpResponse(HttpVersion.HTTP_1_1, HttpResponseStatus.FORBIDDEN);
 		}
-
-		ByteBuf metricsBuffer = this.createMetrics();
-
-		DefaultFullHttpResponse response = new DefaultFullHttpResponse(HttpVersion.HTTP_1_1, HttpResponseStatus.OK, metricsBuffer);
-		response.headers().set(HttpHeaderNames.CONTENT_TYPE, PrometheusTextFormatWriter.CONTENT_TYPE);
-
+		response.headers().set(HttpHeaderNames.SERVER, TmcExporterMod.MOD_NAME + " v" + TmcExporterMod.MOD_VERSION);
 		return response;
 	}
 
-	private ByteBuf createMetrics()
+	private ByteBuf createMetrics() throws IOException
 	{
 		MetricSnapshots.Builder builder = MetricSnapshots.builder();
 		MetricRegistry.REGISTRY.scrape().stream().
@@ -77,19 +81,17 @@ public class HttpRequestHandler
 				forEach(builder::metricSnapshot);
 		MetricSnapshots metricSnapshots = builder.build();
 
-		ByteBuf byteBuf = Unpooled.buffer();
-		ByteBufOutputStream bufOut = new ByteBufOutputStream(byteBuf);
 		PrometheusTextFormatWriter writer = PrometheusTextFormatWriter.builder().setIncludeCreatedTimestamps(false).build();
+		ByteBuf content = Unpooled.buffer();
 		try
 		{
-			writer.write(bufOut, metricSnapshots);
+			writer.write(new ByteBufOutputStream(content), metricSnapshots);
+			return content;
 		}
-		catch (IOException e)
+		catch (IOException | RuntimeException | Error e)
 		{
-			// should not happen
-			throw new AssertionError(e);
+			content.release();
+			throw e;
 		}
-
-		return byteBuf;
 	}
 }

@@ -46,8 +46,6 @@
     "metric.server.timecost.MinecraftServerMixin",
     "metric.server.timecost.ServerConnectionListenerMixin",
     "metric.server.timecost.ServerFunctionManagerMixin",
-    "network.ServerConnectionListenerChannelInitializerAccessor",
-    "network.ServerConnectionListenerMixin",
     "utils.BoundTickingBlockEntityAccessor",
     "utils.RebindableTickingBlockEntityWrapperAccessor"
   ],

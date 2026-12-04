@@ -36,24 +36,6 @@ repositories {
 	}
 }
 
-def nettyVersions = [
-		12109: null,  // MC 1.21.9 already has "io.netty:netty-codec-http:xxx"
-		12105: "4.1.118.Final",
-		12104: "4.1.115.Final",
-		12002: "4.1.97.Final",
-		11903: "4.1.82.Final",
-		11900: "4.1.77.Final",
-]
-// null means we don't need it
-// In old MC versions, MC depends on "io.netty:netty-all" which includes everything
-String nettyVersion = null
-for (final def e in nettyVersions) {
-    if (mcVersion >= e.key) {
-        nettyVersion = e.value
-        break
-    }
-}
-
 dependencies {
 	def processDependency = { dep ->
 		// https://github.com/FabricMC/fabric-loader/issues/783
@@ -104,14 +86,22 @@ dependencies {
 	}
 
 	// libs
+	def httpMuxMinecraftVersion = [
+			26_01_00: '26.1.2',
+			1_21_09: '1.21.10',
+			1_21_05: '1.21.5',
+			1_21_04: '1.21.4',
+			1_20_02: '1.20.2',
+			1_19_03: '1.19.4',
+			1_19_00: '1.19.2',
+			1_18_00: '1.18.2',
+			1_14_00: '1.15.2',
+	].find { mcVersion >= it.key }.value
+	include(autoImplementation("me.fallenbreath:http-mux:${project.http_mux_version}-mc${httpMuxMinecraftVersion}"))
+
 	compileOnly "io.prometheus:prometheus-metrics-annotations:${project.prometheus_libs_version}"
 	shadow(implementation("io.prometheus:prometheus-metrics-core:${project.prometheus_libs_version}"))
 	shadow(implementation("io.prometheus:prometheus-metrics-exposition-textformats:${project.prometheus_libs_version}"))
-    if (nettyVersion != null) {
-        shadow(implementation("io.netty:netty-codec-http:${nettyVersion}")) {
-            transitive = false
-        }
-    }
 	testImplementation "junit:junit:${project.junit_version}"
 }
 
@@ -247,6 +237,7 @@ processResources {
 			"name"                : project.mod_name,
 			"version"             : fullModVersion,
 			"minecraft_dependency": project.minecraft_dependency,
+			"http_mux_version"    : project.http_mux_version,
 	]
 	inputs.properties(modProperties)
 
