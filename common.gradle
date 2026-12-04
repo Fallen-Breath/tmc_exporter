@@ -86,18 +86,13 @@ dependencies {
 	}
 
 	// libs
-	def httpMuxMinecraftVersion = [
-			26_01_00: '26.1.2',
-			1_21_09: '1.21.10',
-			1_21_05: '1.21.5',
-			1_21_04: '1.21.4',
-			1_20_02: '1.20.2',
-			1_19_03: '1.19.4',
-			1_19_00: '1.19.2',
-			1_18_00: '1.18.2',
-			1_14_00: '1.15.2',
-	].find { mcVersion >= it.key }.value
-	include(autoImplementation("me.fallenbreath:http-mux:${project.http_mux_version}-mc${httpMuxMinecraftVersion}"))
+	def httpMuxArtifact = unobfuscated ? '26.1.2' : [
+			'1.20.4' : '1.20.2',
+			'1.21.1' : '1.21.3',
+			'1.21.8' : '1.21.5',
+			'1.21.11': '1.21.10',
+	].getOrDefault(project.minecraft_version, project.minecraft_version) + '-fabric'
+	include(autoImplementation("me.fallenbreath:http-mux:${project.http_mux_version}-mc${httpMuxArtifact}"))
 
 	compileOnly "io.prometheus:prometheus-metrics-annotations:${project.prometheus_libs_version}"
 	shadow(implementation("io.prometheus:prometheus-metrics-core:${project.prometheus_libs_version}"))
