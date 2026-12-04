@@ -84,8 +84,10 @@ public class AddressWhitelistCheckerTest extends TestCase
 				"/24", "192.168.1.0/24/", "192.168.1.1/24"};
 		for (String entry : invalidEntries)
 		{
-			IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> new AddressWhitelistChecker(new String[]{"*", entry}));
+			IllegalArgumentException exception = assertThrows(
+					IllegalArgumentException.class,
+					() -> new AddressWhitelistChecker(new String[]{"*", entry})
+			);
 			assertTrue(exception.getMessage(), exception.getMessage().contains("ipWhitelist[1]"));
 		}
 	}

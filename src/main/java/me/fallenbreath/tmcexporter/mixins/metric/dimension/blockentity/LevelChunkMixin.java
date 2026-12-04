@@ -63,8 +63,14 @@ public abstract class LevelChunkMixin
 		}
 	}
 
-	@ModifyExpressionValue(method = "setBlockEntity", at = @At(value = "INVOKE",
-			target = "Ljava/util/Map;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;", remap = false))
+	@ModifyExpressionValue(
+			method = "setBlockEntity",
+			at = @At(
+					value = "INVOKE",
+					target = "Ljava/util/Map;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;",
+					remap = false
+			)
+	)
 	private Object countBlockEntityAdded(Object previous, @Local(argsOnly = true) BlockEntity entity)
 	{
 		if (this.loaded && previous != entity)
@@ -80,8 +86,14 @@ public abstract class LevelChunkMixin
 		return previous;
 	}
 
-	@ModifyExpressionValue(method = "removeBlockEntity", at = @At(value = "INVOKE",
-			target = "Ljava/util/Map;remove(Ljava/lang/Object;)Ljava/lang/Object;", remap = false))
+	@ModifyExpressionValue(
+			method = "removeBlockEntity",
+			at = @At(
+					value = "INVOKE",
+					target = "Ljava/util/Map;remove(Ljava/lang/Object;)Ljava/lang/Object;",
+					remap = false
+			)
+	)
 	private Object countBlockEntityRemoved(Object previous)
 	{
 		if (this.loaded && previous instanceof BlockEntity)

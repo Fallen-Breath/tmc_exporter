@@ -36,7 +36,9 @@ public final class TickMetrics
 		this.serverTicks = registry.counter("server_tick_count", "Completed server loop ticks.");
 		this.gameTicks = registry.counter("game_tick_count", "Completed simulation ticks.");
 		this.phaseSeconds = registry.counter("game_phase_seconds", "Time spent in each tick phase.", "dimension", "phase");
-		this.tickDuration = registry.histogram("game_tick_cost", "Server tick work duration in seconds.",
-				new double[]{0.002, 0.005, 0.010, 0.015, 0.020, 0.030, 0.040, 0.050, 0.060, 0.080, 0.100, 0.150, 0.200, 0.300, 0.500, 1, 2, 5, 10});
+		this.tickDuration = registry.histogram(
+				"game_tick_cost", "Server tick work duration in seconds.",
+				new double[]{0.002, 0.005, 0.010, 0.015, 0.020, 0.030, 0.040, 0.050, 0.060, 0.080, 0.100, 0.150, 0.200, 0.300, 0.500, 1, 2, 5, 10}
+		);
 	}
 }

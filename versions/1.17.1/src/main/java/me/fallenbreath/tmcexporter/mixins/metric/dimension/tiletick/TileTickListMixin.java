@@ -88,8 +88,10 @@ public abstract class TileTickListMixin<T> implements TileTickScheduler
 					target = "Lnet/minecraft/world/level/ServerTickList;addTickData(Lnet/minecraft/world/level/TickNextTickData;)V"
 			)
 	)
-	private void startCopyTick(CallbackInfo ci, @Local TickNextTickData<T> source,
-			@Share("copiedType") LocalRef<T> copiedType, @Share("sizeBefore") LocalIntRef sizeBefore)
+	private void startCopyTick(
+			CallbackInfo ci, @Local TickNextTickData<T> source,
+			@Share("copiedType") LocalRef<T> copiedType, @Share("sizeBefore") LocalIntRef sizeBefore
+	)
 	{
 		copiedType.set(source.getType());
 		sizeBefore.set(this.tickNextTickSet.size());

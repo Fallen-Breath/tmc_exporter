@@ -36,8 +36,10 @@ public final class ExporterMetrics
 
 	public static Histogram sampleDuration(MetricRegistry registry)
 	{
-		return registry.histogram("sample_duration_seconds", "Main thread sampling time.",
-				new double[]{0.0001, 0.0005, 0.001, 0.005, 0.010, 0.025, 0.050, 0.100, 0.500, 1}, "task");
+		return registry.histogram(
+				"sample_duration_seconds", "Main thread sampling time.",
+				new double[]{0.0001, 0.0005, 0.001, 0.005, 0.010, 0.025, 0.050, 0.100, 0.500, 1}, "task"
+		);
 	}
 
 	public static Gauge lastSampleSuccessTimestamp()

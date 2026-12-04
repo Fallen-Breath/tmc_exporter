@@ -35,8 +35,10 @@ public final class ScheduledTickMetrics
 	{
 		this.scheduled = registry.counter("dimension_tile_tick_scheduled", "Accepted scheduled ticks.", "dimension", "type", "id");
 		this.executed = registry.counter("dimension_tile_tick_ticked", "Executed scheduled ticks.", "dimension", "type", "id");
-		this.perTick = registry.histogram("scheduled_ticks_per_game_tick", "Scheduled ticks executed per simulation tick.",
-				new double[]{0, 1, 5, 10, 50, 100, 500, 1000, 10000, 65536}, "dimension", "type");
+		this.perTick = registry.histogram(
+				"scheduled_ticks_per_game_tick", "Scheduled ticks executed per simulation tick.",
+				new double[]{0, 1, 5, 10, 50, 100, 500, 1000, 10000, 65536}, "dimension", "type"
+		);
 	}
 
 	public static Gauge pending(MetricRegistry batch)

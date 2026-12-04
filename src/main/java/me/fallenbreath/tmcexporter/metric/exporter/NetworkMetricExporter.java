@@ -79,8 +79,10 @@ public class NetworkMetricExporter
 	public void record(PacketInfo info)
 	{
 		//#if MC >= 1.20.5
-		Counters counters = this.protocols.get(info.protocol).computeIfAbsent(info.type,
-				type -> this.createCounters(type.flow(), info.protocol, type.id().toString()));
+		Counters counters = this.protocols.get(info.protocol).computeIfAbsent(
+				info.type,
+				type -> this.createCounters(type.flow(), info.protocol, type.id().toString())
+		);
 		//#else
 		//$$ Map<ConnectionProtocol, Map<Class<?>, Counters>> direction = info.flow == PacketFlow.SERVERBOUND ? this.inbound : this.outbound;
 		//$$ Counters counters = direction.computeIfAbsent(info.protocol, protocol -> new ConcurrentHashMap<>())
