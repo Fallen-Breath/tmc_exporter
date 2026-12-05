@@ -35,6 +35,7 @@ import java.io.IOException;
 import java.net.SocketAddress;
 import java.net.URI;
 import java.util.Comparator;
+import java.util.Optional;
 
 public class MetricsHttpHandler implements HttpHandler
 {
@@ -50,13 +51,13 @@ public class MetricsHttpHandler implements HttpHandler
 	}
 
 	@Override
-	public boolean matches(String method, String requestTarget)
+	public boolean mayHandle(String method, String requestTarget)
 	{
 		return method.equals("GET") && (this.metricsPath.equals(requestTarget) || this.metricsPathWithSlash.equals(requestTarget));
 	}
 
 	@Override
-	public FullHttpResponse handle(SocketAddress remoteAddress, FullHttpRequest request) throws IOException
+	public Optional<FullHttpResponse> handle(SocketAddress remoteAddress, FullHttpRequest request) throws IOException
 	{
 		TmcExporterMod.LOGGER.debug("Received request: {} {} {}", request.method(), request.uri(), request.headers());
 		FullHttpResponse response;
@@ -70,7 +71,7 @@ public class MetricsHttpHandler implements HttpHandler
 			response = new DefaultFullHttpResponse(HttpVersion.HTTP_1_1, HttpResponseStatus.FORBIDDEN);
 		}
 		response.headers().set(HttpHeaderNames.SERVER, TmcExporterMod.MOD_NAME + " v" + TmcExporterMod.MOD_VERSION);
-		return response;
+		return Optional.of(response);
 	}
 
 	private ByteBuf createMetrics() throws IOException
